@@ -6,6 +6,9 @@
 
   /* Page and surface backgrounds */
   --color-background: #f6f7fb;
+  --color-preview: rgb(246 248 250);
+  --color-glow-blue: rgb(210 226 246);
+  --color-glow-pink: rgb(251 239 249);
   --color-surface: #ffffff;
   --color-surface-secondary: #f9fafb;
   --color-surface-tertiary: #f2f5f7;
@@ -75,4 +78,45 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
+}
+
+.landing {
+  padding-inline: clamp(12px, 3vw, 40px);
+}
+
+.landing nav a:hover {
+  color: var(--color-accent-dark);
+}
+
+.landing a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.landing-glow {
+  background-image:
+    radial-gradient(ellipse 34% 50% at 37% -10%, var(--color-glow-blue) 25%, transparent 63%),
+    radial-gradient(ellipse 38% 70% at 40% -5%, var(--color-glow-pink) 48%, transparent 92%),
+    radial-gradient(ellipse 27% 110% at 86% 18%, var(--color-glow-blue) 38%, var(--color-glow-pink) 72%, transparent 92%),
+    radial-gradient(ellipse 25% 42% at 52% 110%, var(--color-glow-blue) 18%, var(--color-glow-pink) 50%, transparent),
+    radial-gradient(ellipse 25% 40% at 16% 115%, var(--color-glow-pink) 40%, transparent);
+}
+
+.landing-divider {
+  height: clamp(36px, 6vw, 78px);
+  background: repeating-linear-gradient(120deg, transparent 0 4px, var(--color-surface-tertiary) 4px 5px);
+}
+
+@media (width >= 40rem) {
+  .feature-copy {
+    position: relative;
+  }
+
+  .feature-copy::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 48px;
+    border-left: 1px dashed var(--color-border-light);
+    mix-blend-mode: darken;
+  }
 }

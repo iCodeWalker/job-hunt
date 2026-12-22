@@ -1,0 +1,17 @@
+import Link from "next/link";
+
+export function CallToAction(): React.JSX.Element {
+  return (
+    <div className="flex flex-wrap justify-center gap-4 text-base font-medium sm:text-lg">
+      <Link href="/login" className="inline-flex items-center gap-2 rounded-[6px] bg-linear-to-b from-text-darker to-text-slate px-6 py-2.5 text-surface hover:brightness-125">
+        Get Started
+        <svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" className="fill-current opacity-50">
+          <path d="M2 1 13 8 2 15Z" />
+        </svg>
+      </Link>
+      <Link href="/find-jobs" className="rounded-[6px] border border-border-muted bg-surface-secondary/70 px-6 py-[9px] text-text-black hover:bg-surface">
+        Find Your First Match
+      </Link>
+    </div>
+  );
+}
