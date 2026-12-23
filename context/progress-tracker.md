@@ -6,11 +6,11 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** 1 — Foundation
+**Phase:** 2 — Profile Page
 
-**Last completed:** 03 PostHog Initialization. CTA, navigation and authentication tracking implemented. Live ingestion remains unverified.
+**Last completed:** 04 Database Schema. Five tables, signup trigger, private resumes bucket and generated client types deployed or integrated. SQL isolation tests passed. Verify actual PDF transfers with an authenticated session during feature 06. Live PostHog ingestion remains unverified.
 
-**In progress:** 02 Auth. The login UI, PKCE callback, session checks, protected routes and homepage links are implemented. Verify both sign-ins, refresh and sign-out before marking complete.
+**Next:** 05 Profile Page — Full UI.
 
 ---
 
@@ -19,9 +19,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 1 — Foundation
 
 - [x] 01 Homepage
-- [ ] 02 Auth
+- [x] 02 Auth
 - [x] 03 PostHog Initialization
-- [ ] 04 Database Schema
+- [x] 04 Database Schema
 
 ### Phase 2 — Profile Page
 
@@ -52,7 +52,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Decisions Made During Build
 
-2026-12-23 — Selected Supabase Auth, Postgres and private Storage. Setup remains planned for features 02 and 04.
+2026-12-23 — Google and GitHub OAuth are complete. Migration 20261223112643 backfilled two profiles. Search results share jobs by owner and provider ID, with append-only scores in agent_run_jobs. Recalculate stale scores on demand or rediscovery. Account deletion requires separate Storage cleanup.
 
 2026-12-22 — Preserved the approved landing-page.png wording, including references to features outside the roadmap. Used all five public PNG assets and CSS for the decorative backgrounds.
 

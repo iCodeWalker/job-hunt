@@ -1,10 +1,10 @@
-# Memory — JobPilot homepage
+# Memory — JobPilot foundation
 
-Last updated: 2026-12-22 21:01 IST
+Last updated: 2026-12-23
 
 ## What was built
 
-Completed Phase 1, feature 01 at `/`. Updated `app/page.tsx`, `app/layout.tsx` and `app/globals.css`. Added Navbar and Footer in `components/layout/` and Hero, CallToAction, FeaturePanel and Testimonial in `components/homepage/`. Updated the UI registry and progress tracker.
+Phase 1 features 01–03 are complete. The homepage, Supabase Google and GitHub OAuth, and PostHog tracking for navigation, CTAs and authentication are implemented.
 
 ## Decisions made
 
@@ -16,11 +16,13 @@ Edge clipped narrow screenshots when using window size alone. Device emulation v
 
 ## Current state
 
-Lint and production build passed. Verified all images loaded and no horizontal overflow at 320, 390, 768 and 1448 px. Changes are uncommitted. Only the homepage is implemented. Links to other pages lead to missing routes.
+Lint and production build passed. Verified all images loaded and no horizontal overflow at 320, 390, 768 and 1448 px. These checks covered the homepage.
+
+The project owner confirmed authentication is complete. Successful login leads to /profile. Signed-in homepage CTAs open /dashboard. Both pages are temporary and support sign-out. Live PostHog ingestion remains unverified.
 
 ## Next session starts with
 
-Begin feature 02 after the required project reading. Follow the Supabase setup in context/library-docs.md and the installed Next.js Proxy guidance. Supabase packages and project configuration are still pending. Build and verify the Google and GitHub login UI, then implement OAuth, session handling, protected routes and signed-in homepage CTA routing to the dashboard.
+Begin feature 04 Database Schema after the required project reading. Follow context/architecture.md and context/build-plan.md to create profiles, agent_runs, jobs and agent_logs, configure private resume storage and verify cross-user access is denied.
 
 ## Open questions
 

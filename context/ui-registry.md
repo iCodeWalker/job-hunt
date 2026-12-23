@@ -1,5 +1,7 @@
 # UI Registry
 
+Feature 04 added database types and private storage. No UI components changed.
+
 Living document. Updated after every component is built. Read this before building any new component — match existing patterns exactly before inventing new ones.
 
 ---
@@ -19,6 +21,8 @@ After building any component — update this file with the component name, file 
 ## Components
 
 ### Login page
+
+Google and GitHub sign-in both lead to /profile. Signed-in visitors to /login go directly to /profile.
 
 File: app/(auth)/login/page.tsx
 Last updated: 2026-12-23

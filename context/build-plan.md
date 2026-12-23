@@ -70,13 +70,12 @@ All Supabase tables and storage bucket created before any data is written.
 
 - Create `profiles` table with all columns from architecture.md
 - Create `agent_runs` table
-- Create `jobs` table with all columns including:
-  - tailored fields
-  - company_research jsonb column
-  - source values: 'search' | 'url'
+- Create search-only jobs with company_research JSONB and unique (user_id, provider, external_job_id)
+- Record original scores in agent_run_jobs. Track freshness with profiles.matching_updated_at and jobs.scored_at
+- Seed profiles on signup and backfill existing accounts
 - Create `agent_logs` table
 - Create private `resumes` bucket and owner-only storage policies for upload, overwrite and download
-- Row level security policies on all four tables — match auth.uid() to profiles.id or user_id on the other three tables. Verify cross-user access is denied
+- Enforce owner-only RLS on all five tables and verify cross-user links are rejected
 
 ---
 
@@ -110,7 +109,7 @@ Wire profile form to Supabase DB.
 - Resume PDF uploaded to the private Supabase `resumes` bucket at {user_id}/resume.pdf with upsert: true
 - Save the object key to profiles.resume_pdf_path after upload. Generate signed URLs on demand
 - is_complete set to true when all required fields are filled
-- Completion percentage and missing fields calculated and saved
+- Derive completion percentage and missing fields from the saved profile
 - Form pre-fills with existing data on return visits
 - revalidatePath('/profile') called after save
 
@@ -170,7 +169,7 @@ Build the complete Find Jobs page UI with mock data. No logic yet.
   - Success message area below controls — green banner: "Found 8 jobs and saved 4 strong matches."
 - Job list section below:
   - Filter bar: text search input "Filter by company or role...", All Matches dropdown, Match Score sort dropdown
-  - Jobs table with columns: COMPANY, ROLE, MATCH SCORE (color coded progress bar + percentage), SALARY EST., SOURCE (Search/URL badge), DATE FOUND
+  - Jobs table with columns: COMPANY, ROLE, MATCH SCORE (color coded progress bar + percentage), SALARY EST., SOURCE (Search badge), DATE FOUND
   - Pagination — "Showing 1 to 6 of 24 results", Previous, page numbers, Next
 
 ---
@@ -182,6 +181,7 @@ Agent calls Adzuna API to find jobs matching user's search criteria, scores them
 **Logic:**
 
 - POST /api/agent/find receives jobTitle and location from client
+- Create the agent_runs record before discovery
 - Call Adzuna API:
   - GET https://api.adzuna.com/v1/api/jobs/{country}/search/1
   - params: what={jobTitle}, where={location}, results_per_page=10, app_id, app_key
@@ -195,9 +195,9 @@ Agent calls Adzuna API to find jobs matching user's search criteria, scores them
     - missingSkills — skills job requires that user lacks
   - Save complete record to jobs table:
     - source: 'search'
-    - run_id from agent_runs record
+    - Upsert by user_id, provider and external_job_id. Include scored_at and preserve company_research and found_at
+    - Insert agent_run_jobs with run_id, job_id, user_id and match_score_at_discovery
     - All structured fields saved
-- Create agent_run record in DB
 - After all jobs saved — update agent_run with total count, return success message to frontend
 
 **PostHog events:** `job_search_started`, `job_found`

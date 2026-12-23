@@ -2,10 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import type { Database } from "./database.types";
 
 export async function createSupabaseServer(readOnly = false) {
   const store = await cookies();
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {

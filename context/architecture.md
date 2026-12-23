@@ -188,7 +188,7 @@ GPT-4o processes content
         ↓
 New PDF uploaded to Supabase Storage
         ↓
-URL saved to profiles table
+Object key saved to profiles.resume_pdf_path
 ```
 
 ---
@@ -196,6 +196,8 @@ URL saved to profiles table
 ## Supabase Database Schema
 
 ### `profiles`
+
+The auth signup trigger seeds a profile with the verified account ID, email and optional display name. Existing accounts were backfilled. Update this row on save. Changes to location, professional history, skills, education, job preferences or work authorization advance matching_updated_at. Contact details and resume path changes do not.
 
 | Column              | Type        | Notes                                        |
 | ------------------- | ----------- | -------------------------------------------- |
@@ -221,6 +223,7 @@ URL saved to profiles table
 | work_authorization  | text        | citizen / permanent_resident / visa_required |
 | resume_pdf_path      | text        | Object key in the private resumes bucket       |
 | is_complete         | boolean     | True when all required fields filled         |
+| matching_updated_at | timestamptz | Last matching-relevant profile change |
 | created_at          | timestamptz |                                              |
 | updated_at          | timestamptz |                                              |
 
@@ -242,9 +245,10 @@ URL saved to profiles table
 | Column             | Type        | Notes                                          |
 | ------------------ | ----------- | ---------------------------------------------- |
 | id                 | uuid        |                                                |
-| run_id             | uuid        | References agent_runs — null if from URL input |
+| provider           | text        | Defaults to adzuna |
+| external_job_id    | text        | Provider job ID, unique per user and provider |
 | user_id            | uuid        | References profiles                            |
-| source             | text        | search / url                                   |
+| source             | text        | search |
 | source_url         | text        | Original job listing URL                       |
 | external_apply_url | text        | Direct company apply URL                       |
 | title              | text        |                                                |
@@ -264,13 +268,27 @@ URL saved to profiles table
 | missing_skills     | text[]      | Skills user lacks                              |
 | company_research   | jsonb       | Company dossier from research agent            |
 | found_at           | timestamptz |                                                |
+| scored_at          | timestamptz | Required with match_score. Older than matching_updated_at means stale |
+| updated_at         | timestamptz | Maintained on update |
+
+### `agent_run_jobs`
+
+Each search inserts an immutable result keyed by (run_id, job_id). Jobs are refreshed independently. Both history and logs use composite foreign keys that enforce matching owners.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| run_id | uuid | Search run |
+| job_id | uuid | Current job |
+| user_id | uuid | Owner of both records |
+| match_score_at_discovery | integer | Original score from 0 to 100 |
+| discovered_at | timestamptz | Time of discovery |
 
 ### `agent_logs`
 
 | Column     | Type        | Notes                            |
 | ---------- | ----------- | -------------------------------- |
 | id         | uuid        |                                  |
-| run_id     | uuid        | References agent_runs            |
+| run_id     | uuid        | Optional for job-only activity. A run or job is required |
 | user_id    | uuid        | References profiles              |
 | message    | text        | Human readable log entry         |
 | level      | text        | info / success / warning / error |
@@ -396,4 +414,4 @@ Rules the AI agent must never violate:
 - Browserbase sessions are always closed with stagehand.close() when done — never leave sessions open.
 - Scope Supabase queries by profiles.id or user_id on the other tables. Enforce ownership with RLS.
 - Adzuna API always includes category=it-jobs — never search without this filter.
-- jobs.source is always 'search' or 'url' — never any other value.
+- jobs.source is 'search'. URL imports and tailoring are outside the current scope.

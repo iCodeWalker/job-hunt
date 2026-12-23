@@ -28,7 +28,7 @@ Never rely on general training knowledge alone for library APIs — they change 
 
 ## Supabase
 
-Follow the [Next.js SSR guide](https://supabase.com/docs/guides/auth/server-side/nextjs). At feature 02 install `@supabase/supabase-js` and `@supabase/ssr`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's Connect dialog in local and deployment environments. Use the publishable key with the user's session in both clients. Keep privileged keys out of this flow.
+Follow the [Next.js SSR guide](https://supabase.com/docs/guides/auth/server-side/nextjs). The project uses `@supabase/supabase-js` and `@supabase/ssr`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's Connect dialog in local and deployment environments. Use the publishable key with the user's session in both clients. Keep privileged keys out of this flow.
 
 Enable [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) and [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) in Supabase Auth. Register the Supabase callback shown in the dashboard (typically `https://<project-ref>.supabase.co/auth/v1/callback`) with each provider. Store provider credentials in Supabase. Set the production Site URL and [allow redirects](https://supabase.com/docs/guides/auth/redirect-urls) to `http://localhost:3000/callback` and the exact production callback URL.
 
@@ -96,7 +96,7 @@ if (authError || !user) throw new Error("Authentication required");
 
 ### Row level security
 
-Enable [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) on all four public tables. Grant only required operations to authenticated users. Use `(select auth.uid()) = id` for profiles and `(select auth.uid()) = user_id` for jobs, agent_runs and agent_logs. Apply USING for reads and existing rows and WITH CHECK for inserts and updates. Derive ownership from verified identity. Test with two users and an anonymous client.
+Enable [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) on all five public tables. Use `(select auth.uid()) = id` for profiles and `(select auth.uid()) = user_id` for jobs, agent_runs, agent_run_jobs and agent_logs. Apply USING for reads and existing rows and WITH CHECK for inserts and updates. Derive ownership from verified identity. Run supabase/tests/foundation.sql as postgres to test two users and anonymous access.
 
 ### DB Queries
 
@@ -220,7 +220,8 @@ type AdzunaJob = {
 // Map Adzuna result to jobs table
 const jobRecord = {
   user_id: userId,
-  run_id: runId,
+  provider: "adzuna",
+  external_job_id: job.id,
   source: "search", // always 'search' for Adzuna jobs
   source_url: job.redirect_url,
   external_apply_url: job.redirect_url,
@@ -236,12 +237,13 @@ const jobRecord = {
   match_reason: scoredJob.matchReason,
   matched_skills: scoredJob.matchedSkills,
   missing_skills: scoredJob.missingSkills,
-  found_at: new Date().toISOString(),
+  scored_at: new Date().toISOString(),
 };
 ```
 
 **Rules:**
 
+- Upsert on user_id,provider,external_job_id. Omit company_research and found_at during rediscovery. Insert the original score and returned job ID in agent_run_jobs for this run.
 - Always include `category=it-jobs` — never search Adzuna without this filter
 - Never pass `where` if location is empty — omit the parameter entirely
 - `source` is always `'search'` for Adzuna jobs — never any other value
