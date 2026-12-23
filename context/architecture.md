@@ -223,9 +223,12 @@ The auth signup trigger seeds a profile with the verified account ID, email and 
 | work_authorization  | text        | citizen / permanent_resident / visa_required |
 | resume_pdf_path      | text        | Object key in the private resumes bucket       |
 | is_complete         | boolean     | True when all required fields filled         |
+| first_completed_at  | timestamptz | Set once by the profile update trigger. Matches updated_at on the first complete save. |
 | matching_updated_at | timestamptz | Last matching-relevant profile change |
 | created_at          | timestamptz |                                              |
 | updated_at          | timestamptz |                                              |
+
+The profile page and save action share the ten completion checks in `lib/profile.ts`. Each contributes 10%. Zero years satisfies work history. A role otherwise needs an employer and title. Education uses degree, study, institution and year. Roles store company, title, start, end, current and responsibilities. Months use YYYY-MM. Cover letter tone defaults to formal. The server action omits identity, email and resume path from the editable fields.
 
 ### `agent_runs`
 
@@ -302,6 +305,8 @@ Each search inserts an immutable result keyed by (run_id, job_id). Jobs are refr
 | Bucket  | Path                         | Contents                  |
 | ------- | ---------------------------- | ------------------------- |
 | resumes | {user_id}/resume.pdf | Current active resume PDF |
+
+POST /api/resume accepts a raw PDF up to 5 MB and updates only the object key after upload. GET /api/resume redirects the authenticated owner to a 60-second signed link. Save Profile and the upload can run independently.
 
 Keep the bucket private. On `storage.objects`, grant authenticated users SELECT, INSERT and UPDATE only when `bucket_id = 'resumes' and name = (select auth.uid())::text || '/resume.pdf'`. Check existing rows with USING and new rows with WITH CHECK as applicable. Issue short-lived signed URLs on demand.
 

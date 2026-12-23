@@ -23,7 +23,7 @@ async function Account({ searchParams }: PageProps<"/dashboard">) {
 
 export default function Dashboard(props: PageProps<"/dashboard">) {
   return (
-    <main className="landing-glow grid min-h-dvh place-items-center px-4">
+    <main className="landing-glow grid flex-1 place-items-center px-4">
       <Suspense fallback={<p>Checking your account…</p>}>
         <Account {...props} />
       </Suspense>

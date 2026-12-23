@@ -66,27 +66,143 @@ Last updated: 2026-12-23
 
 Give both providers equal emphasis. Disable both during sign-in and show one alert below them.
 
-### ProfileCard
+### ProfileForm
 
-File: app/profile/page.tsx
+File: components/profile/ProfileForm.tsx
 Last updated: 2026-12-23
 
 | Property | Class |
 | --- | --- |
-| Background | bg-surface |
-| Border | border border-border |
-| Shadow | shadow-sm |
-| Border radius | rounded-xl |
-| Heading | text-lg font-semibold tracking-tight |
-| Body | mt-2 text-sm leading-6 text-text-dark |
-| Spacing | p-6, mt-6 (form) |
-| Sign out | rounded-md border border-border-muted px-4 py-2.5 text-sm font-medium |
-| Hover state | hover:bg-surface-secondary |
-| Focus state | focus-visible:outline-accent |
+| Card | bg-surface border border-border rounded-xl p-5 shadow-sm |
+| Title | text-xl font-bold |
+| Section heading | text-base font-semibold |
+| Description | mt-1 text-sm text-text-secondary |
+| Sections | gap-5 border-b border-border py-8 |
+| Save | mt-8 rounded-lg bg-accent py-3.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark |
 
 **Pattern notes**
 
-Temporary profile card until feature 05. Use the shared Navbar with Profile active.
+Use this card treatment for Resume and Connected Accounts. Save Profile disables the form while pending. Show text-success-dark for confirmation and text-error for errors. Keep failed edits on screen. Cover Letter Tone belongs in Job Preferences and defaults to Formal.
+
+### ProfileProgress
+
+File: components/profile/ProfileProgress.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Card | bg-surface rounded-xl border p-5 gap-5 shadow-sm |
+| Incomplete | border-error/20 text-error |
+| Complete | border-success-light text-success-dark |
+| Heading | text-xl font-bold text-text-primary |
+| Description | mt-2 leading-relaxed text-text-dark |
+| Badge | rounded-sm bg-error/5 px-2 py-1 text-xs font-semibold tracking-wider uppercase |
+| Percentage | text-xl font-extrabold text-text-primary |
+
+**Pattern notes**
+
+Use the status color for the ring and icon. Hide the missing-field badges at full completion. Show progress from the loaded profile, then preview changes as the user edits.
+
+### ConnectedAccounts
+
+File: components/profile/ConnectedAccounts.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Card | bg-surface border border-border rounded-xl p-5 shadow-sm |
+| Heading | text-lg font-semibold |
+| Description | mt-1 text-text-dark |
+| Account row | mt-5 gap-4 rounded-[20px] border border-border-light p-4 |
+| Icon tile | rounded-xl bg-linkedin-light |
+| Icon | fill-linkedin fill-linkedin-foreground |
+| Provider | text-base font-medium |
+| Status | text-sm text-text-secondary |
+| Action | rounded-xl bg-linkedin px-5 py-3 text-base font-medium text-linkedin-foreground |
+| Hover | hover:bg-linkedin/90 |
+| Focus | focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linkedin |
+
+**Pattern notes**
+
+Place after ProfileProgress and before ResumeUpload. Reserve LinkedIn colors for the provider icon and action. The connection toggle is a local preview.
+
+### ResumeUpload
+
+File: components/profile/ResumeUpload.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Card | bg-surface border border-border rounded-xl p-5 shadow-sm |
+| Heading | text-lg font-semibold |
+| Description | mt-1 text-text-secondary |
+| Drop area | mt-6 rounded-xl border-2 border-dashed border-border bg-surface-secondary px-3 py-8 |
+| Hover and focus | hover:border-accent focus-visible:outline-accent |
+| Dragging | border-accent bg-accent-muted |
+| Icon | rounded-full border border-border bg-surface text-accent shadow-sm |
+| Select | rounded-lg border border-border bg-surface px-5 py-2.5 font-semibold text-text-dark shadow-sm |
+| Generate | rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark |
+
+**Pattern notes**
+
+Keep selection neutral and generation accented. The whole drop area opens the file picker. Upload immediately, announce progress and switch to Replace Resume after success. Show View Resume in font-semibold text-accent-dark hover:underline. Generation remains a preview.
+
+### ProfileField
+
+File: components/profile/ProfileField.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Label | gap-1.5 text-xs font-bold uppercase text-text-dark/90 |
+| Control | rounded-md border border-border px-4 py-2.5 text-sm font-normal normal-case outline-accent |
+| Standard | bg-surface shadow-sm text-text-primary |
+| Muted | bg-surface-secondary |
+| Read-only | text-text-secondary |
+| Placeholder | placeholder:text-text-primary/50 |
+
+**Pattern notes**
+
+Muted fields may still be editable. Use readOnly for the account email.
+
+### TagInput
+
+File: components/profile/TagInput.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Label | mb-1.5 text-xs font-bold text-text-dark/90 uppercase |
+| Input | rounded-md border border-border px-4 py-2.5 shadow-sm outline-accent placeholder:text-text-primary/50 |
+| Add | rounded-md bg-surface-tertiary px-4 font-semibold text-text-dark hover:bg-border |
+| Tags | mt-3.5 gap-2 |
+| Chip | gap-1 rounded-md border border-border bg-background px-3 py-1.5 font-semibold wrap-anywhere |
+| Remove | text-text-primary/50 hover:text-error |
+
+**Pattern notes**
+
+Use for skills and industries. Add, Enter and comma commit tags.
+
+### WorkExperience
+
+File: components/profile/WorkExperience.tsx
+Last updated: 2026-12-23
+
+| Property | Class |
+| --- | --- |
+| Section | space-y-6 border-b border-border py-8 |
+| Heading | text-base font-semibold |
+| Role | gap-4 rounded-lg border border-border bg-surface-secondary p-4 |
+| Control | rounded-md border border-border bg-surface px-4 py-2 text-sm shadow-sm outline-accent |
+| Disabled | disabled:bg-background disabled:text-text-muted disabled:shadow-none |
+| Add | font-bold text-accent hover:text-accent-dark |
+| Remove | font-semibold text-error |
+
+**Pattern notes**
+
+Use ProfileField label styling. Disable the end month for current roles. Hide Add role at three entries. Allow removal of the final role and show an empty state for first-time job seekers.
+
+---
 
 ### Dashboard account panel
 
@@ -108,7 +224,7 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Temporary account view until feature 14. Its filled sign-out button differs from the outlined Profile action.
+Temporary account view until feature 14.
 
 ### Homepage
 
@@ -119,20 +235,20 @@ Homepage components inherit `bg-surface text-text-slate` from `app/page.tsx`. Na
 File: components/layout/Navbar.tsx
 Last updated: 2026-12-23
 
-Show Start for free for visitors and Open dashboard for signed-in users. Use a neutral placeholder while checking the session. The current Profile link uses aria-current="page" and text-accent-dark.
-
 | Property | Class |
 | --- | --- |
-| Background | bg-surface |
+| Background | landing bg-surface |
 | Border | border-b border-border-light |
-| Border radius | rounded-[6px] |
-| Text | text-text-slate, text-sm font-medium text-surface |
-| Spacing | gap-y-4 py-4, gap-6 (links), px-3 py-2.5 (action) |
-| Active link | aria-[current=page]:font-medium aria-[current=page]:text-accent-dark |
-| Loading | rounded-[6px] bg-surface-tertiary |
-| Hover state | hover:bg-text-black |
-| Accent usage | bg-text-slate |
-| Shadow | none |
+| Radius and shadow | none |
+| Text | text-text-black text-sm font-medium |
+| Spacing | gap-y-2 py-3 |
+| Links | gap-6 py-2 whitespace-nowrap |
+| Hover | text-accent-dark |
+| Keyboard focus | outline-accent |
+
+**Pattern notes**
+
+Render once in app/layout.tsx. Use aria-current for the selected route. Keep the links text-only and place homepage calls to action in the page content.
 
 ### Hero
 
@@ -169,7 +285,7 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Hero and the closing invitation share this component. Show Get Started for visitors and Open dashboard for signed-in users. Match the Navbar placeholder while the session loads.
+Hero and the closing invitation share this component. Show Get Started for visitors and Open dashboard for signed-in users. Reserve the button space while the session loads.
 
 ### FeaturePanel
 

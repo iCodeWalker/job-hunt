@@ -5,7 +5,6 @@ import { FeaturePanel } from "@/components/homepage/FeaturePanel";
 import { Hero } from "@/components/homepage/Hero";
 import { Testimonial } from "@/components/homepage/Testimonial";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 
 export default function Home(): React.JSX.Element {
   return (
@@ -22,8 +21,7 @@ async function SessionLanding() {
 
 function Landing({ href }: { href?: "/dashboard" | "/login" }) {
   return (
-    <div className="landing min-h-screen bg-surface text-text-slate">
-      <Navbar href={href} />
+    <div className="landing flex-1 bg-surface text-text-slate">
       <div className="mx-auto mt-8 max-w-[1280px] border-x border-t border-border-light sm:mt-[60px]">
         <main>
           <Hero href={href} />

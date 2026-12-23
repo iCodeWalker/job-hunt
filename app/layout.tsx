@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -15,7 +16,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background font-sans text-text-primary">{children}</body>
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-text-primary">
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }

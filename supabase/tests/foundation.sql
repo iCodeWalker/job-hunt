@@ -9,6 +9,7 @@ declare
   other_run uuid := gen_random_uuid();
   other_job uuid := gen_random_uuid();
   t timestamptz;
+  first_completion timestamptz;
   tab text;
   n int;
 begin
@@ -20,6 +21,24 @@ begin
   select matching_updated_at into strict t from public.profiles where id=a;
   update public.profiles set phone='test' where id=a;
   assert (select matching_updated_at=t from public.profiles where id=a);
+  assert (select first_completed_at is null from public.profiles where id=a);
+  update public.profiles set is_complete=true, cover_letter_tone='formal'
+    where id=a returning first_completed_at into strict first_completion;
+  assert (select first_completion=updated_at and matching_updated_at=t from public.profiles where id=a);
+  update public.profiles set is_complete=false where id=a;
+  update public.profiles set is_complete=true, skills=array['React'] where id=a;
+  assert (select first_completed_at=first_completion and updated_at>first_completion
+    and matching_updated_at>t from public.profiles where id=a);
+  update public.profiles set resume_pdf_path=a::text||'/resume.pdf' where id=a;
+  assert found;
+  begin
+    update public.profiles set resume_pdf_path=b::text||'/resume.pdf' where id=a;
+    raise exception 'foreign resume linked';
+  exception when check_violation then null; end;
+  begin
+    update public.profiles set first_completed_at=null where id=a;
+    raise exception 'completion marker changed';
+  exception when insufficient_privilege then null; end;
   insert into public.agent_runs(id,user_id,job_title_searched) values(r,a,'Test');
   insert into public.jobs(id,user_id,external_job_id,title,company,source_url,match_score,scored_at,company_research)
     values(j,a,'1','Role','Test','https://example.org',65,clock_timestamp(),'{}');

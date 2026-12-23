@@ -8,9 +8,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Phase:** 2 — Profile Page
 
-**Last completed:** 04 Database Schema. Five tables, signup trigger, private resumes bucket and generated client types deployed or integrated. SQL isolation tests passed. Verify actual PDF transfers with an authenticated session during feature 06. Live PostHog ingestion remains unverified.
+**Last completed:** 06 Profile Save Logic. Profile data loads from Supabase. Partial saves, Cover Letter Tone, live completion, the first-completion event and independent private PDF uploads are implemented.
 
-**Next:** 05 Profile Page — Full UI.
+**Next:** 07 AI Profile Extraction from Resume. Verify upload, replacement and viewing with a disposable signed-in account before using real resumes. Live PostHog ingestion remains unverified.
 
 ---
 
@@ -25,8 +25,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 2 — Profile Page
 
-- [ ] 05 Profile Page — Full UI
-- [ ] 06 Profile Save Logic
+- [x] 05 Profile Page — Full UI
+- [x] 06 Profile Save Logic
 - [ ] 07 AI Profile Extraction from Resume
 - [ ] 08 Resume PDF Generation from Profile
 
@@ -52,6 +52,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Decisions Made During Build
 
+2026-12-23 — Feature 06 saves only on Save Profile. PDFs upload immediately and replace the owner's active file. Cover Letter Tone defaults to Formal. LinkedIn connection and resume generation remain previews. Migration 20261223121408 added the first-completion timestamp and 5 MB bucket limit. Supabase rollback tests passed for access isolation and completion history. The application checks used simulated SDK responses for successful saves and PDF transfers.
+
 2026-12-23 — Google and GitHub OAuth are complete. Migration 20261223112643 backfilled two profiles. Search results share jobs by owner and provider ID, with append-only scores in agent_run_jobs. Recalculate stale scores on demand or rediscovery. Account deletion requires separate Storage cleanup.
 
 2026-12-22 — Preserved the approved landing-page.png wording, including references to features outside the roadmap. Used all five public PNG assets and CSS for the decorative backgrounds.
@@ -62,4 +64,4 @@ Update this file after every completed feature. Any AI agent reading this should
 
 The login page uses a rounded split card with a pastel introduction and matching outlined provider buttons. Verified both buttons and no horizontal overflow at 320, 390, 1280 and 1686 px.
 
-Visitors see Start for free and Get Started linking to /login. Signed-in users see Open dashboard linking to /dashboard. Session checks run after await io() inside Suspense. The temporary dashboard supports sign-out until feature 14. Successful sign-ins and signed-in visits to /login go to /profile. The temporary Profile card supports sign-out until feature 05. Find Jobs remains a future page. Footer legal links use /privacy-policy and /terms.
+The root layout renders one shared Navbar across all pages. Visitors see Get Started linking to /login. Signed-in users see Open dashboard linking to /dashboard. Session checks run after await io() inside Suspense. The temporary dashboard supports sign-out until feature 14. Successful sign-ins and signed-in visits to /login go to /profile. Profile uses the reference design. Sign out from Dashboard. Find Jobs remains a future page. Footer legal links use /privacy-policy and /terms.

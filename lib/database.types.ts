@@ -260,6 +260,7 @@ export type Database = {
           education: Json | null
           email: string | null
           experience_level: string | null
+          first_completed_at: string | null
           full_name: string | null
           id: string
           industries: string[]
@@ -288,6 +289,7 @@ export type Database = {
           education?: Json | null
           email?: string | null
           experience_level?: string | null
+          first_completed_at?: string | null
           full_name?: string | null
           id: string
           industries?: string[]
@@ -315,6 +317,7 @@ export type Database = {
           education?: Json | null
           email?: string | null
           experience_level?: string | null
+          first_completed_at?: string | null
           full_name?: string | null
           id?: string
           industries?: string[]

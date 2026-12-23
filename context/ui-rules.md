@@ -31,10 +31,9 @@ The `--font-sans` variable is already declared in `@theme` in globals.css. Apply
 
 Three nav items: Dashboard, Find Jobs, Profile.
 
-- Active item: `color: #7C5CFC`, font-weight 500, 14px
-- Inactive item: `color: #4A5565`, font-weight 500, 14px
-- No underline — active state is color change only
-- Navbar always white background, full viewport width
+- Render the shared Navbar once in the root layout on a full-width white surface.
+- Center the three text links independently of the left logo. Stack the logo above the links below sm.
+- Use text-text-black font-medium text-sm sm:text-base. Mark the current route with aria-current. Keep icons, underlines and page-specific actions out of the header.
 
 ---
 

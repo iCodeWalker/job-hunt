@@ -1,37 +1,39 @@
-import { TrackedLink } from "@/components/analytics/TrackedLink";
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useSelectedLayoutSegment } from "next/navigation";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 
-type NavbarProps = {
-  href?: "/dashboard" | "/login";
-  currentPage?: "profile";
-};
+const links = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/find-jobs", label: "Find Jobs" },
+  { href: "/profile", label: "Profile" },
+] as const;
 
-export function Navbar({ href, currentPage }: NavbarProps): React.JSX.Element {
+export function Navbar(): React.JSX.Element {
+  const segment = useSelectedLayoutSegment();
+
   return (
-    <header className="border-b border-border-light">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-y-4 py-4 sm:py-[19px]">
-        <Link href="/">
+    <header className="landing border-b border-border-light bg-surface text-text-black">
+      <div className="grid justify-items-center gap-y-2 py-3 sm:h-[79px] sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:py-0">
+        <Link href="/" className="sm:justify-self-start">
           <Image src="/logo.png" width={124} height={42} alt="JobPilot" />
         </Link>
-        <nav aria-label="Main" className="order-last flex w-full justify-center gap-6 sm:order-none sm:w-auto sm:gap-8">
-          <TrackedLink event="navigation_clicked" placement="header" href="/dashboard">Dashboard</TrackedLink>
-          <TrackedLink event="navigation_clicked" placement="header" href="/find-jobs">Find Jobs</TrackedLink>
-          <TrackedLink event="navigation_clicked" placement="header"
-            href="/profile"
-            aria-current={currentPage === "profile" ? "page" : undefined}
-            className="aria-[current=page]:font-medium aria-[current=page]:text-accent-dark"
-          >
-            Profile
-          </TrackedLink>
+        <nav aria-label="Main" className="flex gap-6 text-sm font-medium sm:gap-9 sm:text-base">
+          {links.map(({ href, label }) => (
+            <TrackedLink
+              key={href}
+              event="navigation_clicked"
+              placement="header"
+              href={href}
+              aria-current={segment === href.slice(1) ? "page" : undefined}
+              className="py-2 whitespace-nowrap"
+            >
+              {label}
+            </TrackedLink>
+          ))}
         </nav>
-        {href ? (
-          <TrackedLink event="cta_clicked" placement="header" href={href} className="rounded-[6px] bg-text-slate px-3 py-2.5 text-sm font-medium text-surface hover:bg-text-black sm:px-5">
-            {href === "/dashboard" ? "Open dashboard" : "Start for free"}
-          </TrackedLink>
-        ) : (
-          <span aria-hidden="true" className="h-10 w-32 rounded-[6px] bg-surface-tertiary" />
-        )}
       </div>
     </header>
   );

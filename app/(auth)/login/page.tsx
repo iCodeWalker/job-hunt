@@ -14,7 +14,7 @@ async function LoginOptions({ searchParams }: PageProps<"/login">) {
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <main className="landing grid min-h-dvh place-items-center py-8 text-text-slate">
+    <main className="landing grid flex-1 place-items-center py-8 text-text-slate">
       <div className="grid w-full max-w-[1080px] overflow-hidden rounded-[24px] border border-border bg-surface shadow-sm md:grid-cols-[52%_48%]">
         <aside className="relative isolate flex flex-col items-start justify-center overflow-hidden border-b border-border px-6 py-8 sm:p-10 md:min-h-[560px] md:border-r md:border-b-0 lg:p-12">
           <div aria-hidden="true" className="landing-glow absolute inset-0 -z-10 opacity-50" />
