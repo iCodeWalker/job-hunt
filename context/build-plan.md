@@ -24,7 +24,7 @@ Build the complete homepage UI.
 
 **Logic:**
 
-- Get Started and Start for free → /login if not authenticated, /dashboard if authenticated
+- Get Started and Start for free → /login if not authenticated, Open dashboard linking to /dashboard if authenticated
 
 ---
 
@@ -44,7 +44,7 @@ Supabase authentication — Google and GitHub OAuth.
 - GET /callback exchanges the PKCE code for a session
 - Refresh session cookies, verify server identity and route signed-in homepage CTAs to /dashboard
 - Next.js Proxy protecting /dashboard, /profile, /find-jobs, /find-jobs/[id]
-- After login → redirect to /dashboard
+- After login → redirect to /profile
 
 ---
 

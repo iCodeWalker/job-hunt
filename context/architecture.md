@@ -294,7 +294,7 @@ Keep the bucket private. On `storage.objects`, grant authenticated users SELECT,
 - Protected routes: /dashboard, /profile, /find-jobs, /find-jobs/[id]
 - Public routes: /, /login, /callback
 - Root `proxy.ts` refreshes cookies and redirects unauthenticated visitors on protected routes. Verify identity again at each data access boundary.
-- On login → redirect to /dashboard
+- On login → redirect to /profile
 
 ---
 

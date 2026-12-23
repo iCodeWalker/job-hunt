@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { CallToAction } from "@/components/homepage/CallToAction";
 
-export function Hero(): React.JSX.Element {
+export function Hero({ href }: { href?: "/login" | "/dashboard" }): React.JSX.Element {
   return (
     <>
       <section className="landing-glow flex min-h-[418px] flex-col items-center justify-center gap-5 px-4 py-12 text-center">
@@ -12,7 +12,7 @@ export function Hero(): React.JSX.Element {
         <p className="max-w-[620px] tracking-[-0.01em] text-pretty text-text-secondary sm:text-lg sm:leading-[30px]">
           Stop applying blind. JobPilot finds the jobs, researches the companies, and gives you everything you need to stand out.
         </p>
-        <CallToAction />
+        <CallToAction href={href} />
       </section>
       <div className="border-y border-border-light bg-preview px-[3.2%] pt-[2.1%] pb-[1.15%]">
         <Image src="/images/dashboard-demo.png" alt="JobPilot dashboard showing recent activity, job matches and company research" width={1197} height={604} sizes="(max-width: 1280px) 94vw, 1197px" className="w-full" />

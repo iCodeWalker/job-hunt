@@ -194,7 +194,7 @@ export async function discoverJobs(
 
 ```typescript
 // Browser context — Client Components only
-import { supabase } from "@/lib/supabase-client";
+import { createSupabaseBrowser } from "@/lib/supabase-client";
 ```
 
 ```typescript
@@ -279,7 +279,7 @@ Always use the `@/` alias — never use relative imports that go up more than on
 ```typescript
 // Correct
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/supabase-client";
+import { createSupabaseBrowser } from "@/lib/supabase-client";
 import { MATCH_THRESHOLD } from "@/lib/utils";
 
 // Never

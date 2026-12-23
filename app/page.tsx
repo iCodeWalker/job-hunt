@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/supabase-server";
 import { CallToAction } from "@/components/homepage/CallToAction";
 import { FeaturePanel } from "@/components/homepage/FeaturePanel";
 import { Hero } from "@/components/homepage/Hero";
@@ -7,11 +9,24 @@ import { Navbar } from "@/components/layout/Navbar";
 
 export default function Home(): React.JSX.Element {
   return (
+    <Suspense fallback={<Landing />}>
+      <SessionLanding />
+    </Suspense>
+  );
+}
+
+async function SessionLanding() {
+  const user = await getCurrentUser();
+  return <Landing href={user ? "/dashboard" : "/login"} />;
+}
+
+function Landing({ href }: { href?: "/dashboard" | "/login" }) {
+  return (
     <div className="landing min-h-screen bg-surface text-text-slate">
-      <Navbar />
+      <Navbar href={href} />
       <div className="mx-auto mt-8 max-w-[1280px] border-x border-t border-border-light sm:mt-[60px]">
         <main>
-          <Hero />
+          <Hero href={href} />
           <div className="h-10 sm:h-[72px]" />
           <FeaturePanel variant="search" />
           <div className="landing-divider" />
@@ -24,7 +39,7 @@ export default function Home(): React.JSX.Element {
               Your next job search can feel a lot less overwhelming
             </h2>
             <p className="sm:text-lg">Set up your profile, upload your resume, and start finding matches in minutes.</p>
-            <CallToAction />
+            <CallToAction href={href} />
           </section>
           <div className="landing-divider" />
         </main>

@@ -40,7 +40,7 @@ Two separate instances — never mix them:
 // lib/supabase-client.ts — browser context only
 import { createBrowserClient } from "@supabase/ssr";
 
-export const supabase = createBrowserClient(
+export const createSupabaseBrowser = () => createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 );
@@ -82,8 +82,8 @@ export const createSupabaseServer = async (readOnly = false) => {
 
 ### Auth
 
-1. On login call `supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + "/callback" } })` with the browser client and provider `"google"` or `"github"`. Show a retry option on error.
-2. In `app/(auth)/callback/route.ts`, read the GET query parameter `code` and call `await supabase.auth.exchangeCodeForSession(code)` with the writable server client. Redirect to /dashboard on success and /login with a generic error on failure or missing code.
+1. On login obtain `const supabase = createSupabaseBrowser()` and call `supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + "/callback" } })` with the browser client and provider `"google"` or `"github"`. Show a retry option on error.
+2. In `app/(auth)/callback/route.ts`, read the GET query parameter `code` and call `await supabase.auth.exchangeCodeForSession(code)` with the writable server client. Redirect to /profile on success and /login with a generic error on failure or missing code.
 3. In root `proxy.ts`, use a request-scoped SSR client with request cookie reads. Forward refreshed cookies to both the request and outgoing response, preserving cookie options and cache headers even on redirects. Call `auth.getClaims()` to validate the token. Include the homepage for signed-in CTAs and allow public routes through. Exclude static assets.
 4. Verify identity before server reads and writes. Never authorize with `getSession()` alone. Avoid shared caching of authenticated responses.
 

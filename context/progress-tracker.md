@@ -10,7 +10,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Last completed:** 01 Homepage UI
 
-**Next:** 02 Auth, including signed-in CTA routing
+**In progress:** 02 Auth. The login UI, PKCE callback, session checks, protected routes and homepage links are implemented. Enable Google and GitHub in Supabase and verify both sign-ins, refresh and sign-out before marking complete.
 
 ---
 
@@ -60,4 +60,6 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Notes
 
-Homepage links target future routes. Start for free and Get Started link to /login until authentication is available. Footer legal links use /privacy-policy and /terms.
+The login page uses a rounded split card with a pastel introduction and matching outlined provider buttons. Verified both buttons and no horizontal overflow at 320, 390, 1280 and 1686 px.
+
+Visitors see Start for free and Get Started linking to /login. Signed-in users see Open dashboard linking to /dashboard. Session checks run after await io() inside Suspense. The temporary dashboard supports sign-out until feature 14. Successful sign-ins and signed-in visits to /login go to /profile. The temporary Profile card supports sign-out until feature 05. Find Jobs remains a future page. Footer legal links use /privacy-policy and /terms.
