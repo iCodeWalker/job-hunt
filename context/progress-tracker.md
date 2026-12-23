@@ -52,6 +52,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Decisions Made During Build
 
+2026-12-23 — Selected Supabase Auth, Postgres and private Storage. Setup remains planned for features 02 and 04.
+
 2026-12-22 — Preserved the approved landing-page.png wording, including references to features outside the roadmap. Used all five public PNG assets and CSS for the decorative backgrounds.
 
 ---

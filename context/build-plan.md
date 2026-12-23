@@ -30,7 +30,7 @@ Build the complete homepage UI.
 
 ### 02 Auth
 
-InsForge authentication — Google and GitHub OAuth.
+Supabase authentication — Google and GitHub OAuth.
 
 **UI:**
 
@@ -38,11 +38,12 @@ InsForge authentication — Google and GitHub OAuth.
 
 **Logic:**
 
-- Google OAuth via InsForge
-- GitHub OAuth via InsForge
-- OAuth callback handler
-- Session management
-- Middleware protecting /dashboard, /profile, /find-jobs, /find-jobs/[id]
+- Install both Supabase packages, configure environment variables and register provider callbacks per [library docs](library-docs.md#supabase)
+- Google OAuth via Supabase
+- GitHub OAuth via Supabase
+- GET /callback exchanges the PKCE code for a session
+- Refresh session cookies, verify server identity and route signed-in homepage CTAs to /dashboard
+- Next.js Proxy protecting /dashboard, /profile, /find-jobs, /find-jobs/[id]
 - After login → redirect to /dashboard
 
 ---
@@ -63,7 +64,7 @@ Set up PostHog before any events fire. Must be done before any agent features.
 
 ### 04 Database Schema
 
-All InsForge tables and storage bucket created before any data is written.
+All Supabase tables and storage bucket created before any data is written.
 
 **Logic:**
 
@@ -74,8 +75,8 @@ All InsForge tables and storage bucket created before any data is written.
   - company_research jsonb column
   - source values: 'search' | 'url'
 - Create `agent_logs` table
-- Create `resumes` storage bucket with authenticated access only
-- Row level security policies on all four tables — always filter by user_id
+- Create private `resumes` bucket and owner-only storage policies for upload, overwrite and download
+- Row level security policies on all four tables — match auth.uid() to profiles.id or user_id on the other three tables. Verify cross-user access is denied
 
 ---
 
@@ -101,13 +102,13 @@ Build the complete profile page UI with mock data. No save logic yet.
 
 ### 06 Profile Save Logic
 
-Wire profile form to InsForge DB.
+Wire profile form to Supabase DB.
 
 **Logic:**
 
 - Server Action in actions/profile.ts saves all form fields to profiles table
-- Resume PDF uploaded to InsForge Storage at resumes/{user_id}/resume.pdf with upsert: true
-- resume_pdf_url saved to profiles table after upload
+- Resume PDF uploaded to the private Supabase `resumes` bucket at {user_id}/resume.pdf with upsert: true
+- Save the object key to profiles.resume_pdf_path after upload. Generate signed URLs on demand
 - is_complete set to true when all required fields are filled
 - Completion percentage and missing fields calculated and saved
 - Form pre-fills with existing data on return visits
@@ -149,8 +150,8 @@ Generate a clean professional PDF resume from current profile data using GPT-4o.
   - Polished work experience bullet points
   - Clean professional language throughout
 - @react-pdf/renderer renders GPT-4o output into clean single-page PDF using renderToBuffer()
-- Buffer uploaded to InsForge Storage at resumes/{user_id}/resume.pdf with upsert: true
-- resume_pdf_url updated in profiles table
+- Buffer uploaded to the private Supabase `resumes` bucket at {user_id}/resume.pdf with upsert: true
+- resume_pdf_path updated in profiles table
 
 ---
 
@@ -205,7 +206,7 @@ Agent calls Adzuna API to find jobs matching user's search criteria, scores them
 
 ### 11 Filter + Sort + Pagination
 
-Wire filter tabs, sort dropdown, text search, and pagination to real InsForge DB data.
+Wire filter tabs, sort dropdown, text search, and pagination to real Supabase DB data.
 
 **Logic:**
 
@@ -403,7 +404,7 @@ Build the complete dashboard UI with mock data.
 
 ### 15 Stats Bar — Real Data
 
-Wire four stat cards to real InsForge DB data for current user.
+Wire four stat cards to real Supabase DB data for current user.
 
 **Logic:**
 
@@ -416,7 +417,7 @@ Wire four stat cards to real InsForge DB data for current user.
 
 ### 16 Recent Activity — Real Data
 
-Wire recent activity list to real InsForge DB data for current user.
+Wire recent activity list to real Supabase DB data for current user.
 
 **Logic:**
 

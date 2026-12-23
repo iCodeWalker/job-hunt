@@ -51,7 +51,7 @@ Full width layout on all pages. No sidebar.
 
 ### Onboarding
 
-- User signs up via InsForge auth (Google or GitHub OAuth)
+- User signs up via Supabase auth (Google or GitHub OAuth)
 - On login → redirect to /dashboard
 - Dashboard shows incomplete profile banner if profile not finished
 
@@ -162,7 +162,7 @@ Full width layout on all pages. No sidebar.
 
 - Homepage with hero, how it works, features, footer
 - Top navbar — Dashboard, Find Jobs, Profile
-- InsForge authentication (Google + GitHub OAuth)
+- Supabase authentication (Google + GitHub OAuth)
 - Redirect to dashboard after login
 - Profile form with all standard resume fields
 - Resume PDF upload with optional profile auto-fill via GPT-4o
@@ -236,6 +236,6 @@ A developer or technical job seeker who:
 - Company Research Agent gracefully handles companies with minimal web presence
 - Job details page displays clean structured job information
 - Dashboard analytics charts show meaningful data after several searches
-- All job data stored correctly in InsForge with full structured fields
+- All job data stored correctly in Supabase with full structured fields
 - PostHog events fire correctly for all key user actions
 - UI is visually consistent across all pages

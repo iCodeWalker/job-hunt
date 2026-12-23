@@ -5,7 +5,7 @@
 | Layer                          | Tool                     | Purpose                                          |
 | ------------------------------ | ------------------------ | ------------------------------------------------ |
 | Framework                      | Next.js 16 (App Router)  | Full stack framework                             |
-| Auth + DB + Storage + Realtime | InsForge                 | Entire backend                                   |
+| Auth + DB + Storage + Realtime | Supabase                 | Entire backend                                   |
 | Cloud browser                  | Browserbase              | Company research — browsing company public pages |
 | AI browser control             | Stagehand                | Company page interaction and content extraction  |
 | Job Discovery                  | Adzuna API               | Job search and discovery                         |
@@ -39,7 +39,7 @@
 │   │   ├── login/
 │   │   │   └── page.tsx                   → Login page
 │   │   └── callback/
-│   │       └── page.tsx                   → OAuth callback handler
+│   │       └── route.ts                   → GET /callback (PKCE exchange)
 │   ├── dashboard/
 │   │   └── page.tsx                       → Main dashboard
 │   ├── profile/
@@ -94,8 +94,8 @@
 │       ├── CompanyResearch.tsx
 │       └── JobActions.tsx
 ├── lib/
-│   ├── insforge-client.ts                 → InsForge browser client instance
-│   ├── insforge-server.ts                 → InsForge server client
+│   ├── supabase-client.ts                 → Supabase browser client instance
+│   ├── supabase-server.ts                 → Supabase server client
 │   ├── browserbase.ts                     → Browserbase session creation + management
 │   ├── stagehand.ts                       → Stagehand initialisation with Browserbase session
 │   ├── adzuna.ts                          → Adzuna API client
@@ -130,7 +130,7 @@ User interaction in component
         ↓
 Server Action in actions/
         ↓
-InsForge DB write
+Supabase DB write
         ↓
 Revalidate or redirect
 ```
@@ -148,7 +148,7 @@ Adzuna API returns job listings
         ↓
 GPT-4o scores each job against user profile
         ↓
-Agent writes results to InsForge DB
+Agent writes results to Supabase DB
         ↓
 Page data revalidated
 ```
@@ -184,14 +184,14 @@ GPT-4o processes content
         ↓
 @react-pdf/renderer renders PDF buffer
         ↓
-New PDF uploaded to InsForge Storage
+New PDF uploaded to Supabase Storage
         ↓
 URL saved to profiles table
 ```
 
 ---
 
-## InsForge Database Schema
+## Supabase Database Schema
 
 ### `profiles`
 
@@ -217,7 +217,7 @@ URL saved to profiles table
 | linkedin_url        | text        |                                              |
 | portfolio_url       | text        |                                              |
 | work_authorization  | text        | citizen / permanent_resident / visa_required |
-| resume_pdf_url      | text        | InsForge Storage URL of current resume       |
+| resume_pdf_path      | text        | Object key in the private resumes bucket       |
 | is_complete         | boolean     | True when all required fields filled         |
 | created_at          | timestamptz |                                              |
 | updated_at          | timestamptz |                                              |
@@ -277,63 +277,30 @@ URL saved to profiles table
 
 ---
 
-## InsForge Storage
+## Supabase Storage
 
 | Bucket  | Path                         | Contents                  |
 | ------- | ---------------------------- | ------------------------- |
-| resumes | resumes/{user_id}/resume.pdf | Current active resume PDF |
+| resumes | {user_id}/resume.pdf | Current active resume PDF |
 
-Access: authenticated users only, own files only.
+Keep the bucket private. On `storage.objects`, grant authenticated users SELECT, INSERT and UPDATE only when `bucket_id = 'resumes' and name = (select auth.uid())::text || '/resume.pdf'`. Check existing rows with USING and new rows with WITH CHECK as applicable. Issue short-lived signed URLs on demand.
 
 ---
 
 ## Authentication
 
-- Provider: InsForge Auth
+- Provider: Supabase Auth
 - Methods: Google OAuth, GitHub OAuth
 - Protected routes: /dashboard, /profile, /find-jobs, /find-jobs/[id]
-- Public routes: /, /login
-- Middleware in middleware.ts checks session on every protected route
+- Public routes: /, /login, /callback
+- Root `proxy.ts` refreshes cookies and redirects unauthenticated visitors on protected routes. Verify identity again at each data access boundary.
 - On login → redirect to /dashboard
 
 ---
 
-## InsForge Client Pattern
+## Supabase Client Pattern
 
-Two separate InsForge instances — never mix them:
-
-```typescript
-// lib/insforge-client.ts
-// Browser-side — used in client components for auth state
-import { createBrowserClient } from "@insforge/ssr";
-export const insforge = createBrowserClient(
-  process.env.NEXT_PUBLIC_INSFORGE_URL!,
-  process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!,
-);
-
-// lib/insforge-server.ts
-// Server-side — used in API routes, Server Actions, agent code
-import { createServerClient } from "@insforge/ssr";
-import { cookies } from "next/headers";
-
-export const createInsforgeServer = async () => {
-  const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_INSFORGE_URL!,
-    process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-};
-```
+Use the [Supabase client examples](library-docs.md#supabase). Create a browser client for OAuth and a fresh cookie-backed server client per request. Keep the user session attached for Postgres and Storage access.
 
 ---
 
@@ -420,11 +387,11 @@ Rules the AI agent must never violate:
 - API routes contain no UI logic. Components contain no DB logic.
 - Agent code in `/agent` never imports from `/components` or `/actions`.
 - Server Actions never call agent functions. Agent functions are only called from API routes.
-- All InsForge server-side writes use `createInsforgeServer()` — never the browser client.
+- All Supabase server-side writes use `createSupabaseServer()` — never the browser client.
 - No hardcoded hex values or raw Tailwind color classes in components — use CSS variables from ui-tokens.md.
 - Every Stagehand action is wrapped in try/catch. Failures are logged to agent_logs, never thrown to crash the run.
 - Company research always returns a dossier — even if browser research fails, GPT-4o synthesizes from company name and job description alone. Never return empty.
 - Browserbase sessions are always closed with stagehand.close() when done — never leave sessions open.
-- Always scope InsForge queries to the current user_id — never query without a user filter.
+- Scope Supabase queries by profiles.id or user_id on the other tables. Enforce ownership with RLS.
 - Adzuna API always includes category=it-jobs — never search without this filter.
 - jobs.source is always 'search' or 'url' — never any other value.

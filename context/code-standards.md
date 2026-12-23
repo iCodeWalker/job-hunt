@@ -104,7 +104,7 @@ export function ComponentName({ jobId, matchScore }: Props) {
 // app/api/agent/find/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import { createInsforgeServer } from "@/lib/insforge-server";
+import { createSupabaseServer } from "@/lib/supabase-server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -138,11 +138,11 @@ export async function POST(req: NextRequest) {
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createInsforgeServer } from "@/lib/insforge-server";
+import { createSupabaseServer } from "@/lib/supabase-server";
 
 export async function saveProfile(formData: ProfileFormData) {
   try {
-    const insforge = await createInsforgeServer();
+    const supabase = await createSupabaseServer();
     // validate
     // write to DB
     revalidatePath("/profile");
@@ -190,21 +190,23 @@ export async function discoverJobs(
 
 ---
 
-## InsForge Client Usage
+## Supabase Client Usage
 
 ```typescript
 // Browser context — Client Components only
-import { insforge } from "@/lib/insforge-client";
+import { supabase } from "@/lib/supabase-client";
+```
 
-// Server context — Server Components, Route Handlers, Server Actions, Agent
-import { createInsforgeServer } from "@/lib/insforge-server";
-const insforge = await createInsforgeServer();
+```typescript
+// Route Handlers and Server Actions. Pass true for read-only Server Components.
+import { createSupabaseServer } from "@/lib/supabase-server";
+const supabase = await createSupabaseServer();
 ```
 
 - Never use the browser client in server context
 - Never use the server client in browser context
-- Always await createInsforgeServer() — it reads cookies asynchronously
-- Always scope every query to the current user_id — never query without a user filter
+- Always await createSupabaseServer() — it reads cookies asynchronously
+- Filter by profiles.id or user_id on other tables and enforce ownership through RLS
 
 ---
 
@@ -243,8 +245,8 @@ All environment variables defined in `.env.local` for development. Never hardcod
 
 | Variable                        | Used In                |
 | ------------------------------- | ---------------------- |
-| `NEXT_PUBLIC_INSFORGE_URL`      | lib/insforge-client.ts |
-| `NEXT_PUBLIC_INSFORGE_ANON_KEY` | lib/insforge-client.ts |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Browser, server and Proxy |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser, server and Proxy |
 | `BROWSERBASE_API_KEY`           | lib/browserbase.ts     |
 | `BROWSERBASE_PROJECT_ID`        | lib/browserbase.ts     |
 | `OPENAI_API_KEY`                | agent/ functions       |
@@ -277,7 +279,7 @@ Always use the `@/` alias — never use relative imports that go up more than on
 ```typescript
 // Correct
 import { Button } from "@/components/ui/button";
-import { insforge } from "@/lib/insforge-client";
+import { supabase } from "@/lib/supabase-client";
 import { MATCH_THRESHOLD } from "@/lib/utils";
 
 // Never
@@ -305,7 +307,7 @@ Never install a new package without a clear reason. Before installing anything c
 
 Approved dependencies for this project:
 
-- `@insforge/ssr` — InsForge client
+- `@supabase/ssr` and `@supabase/supabase-js` — cookie-backed clients and Supabase SDK
 - `@browserbasehq/sdk` — Browserbase sessions
 - `@browserbasehq/stagehand` — AI browser control
 - `openai` — GPT-4o API

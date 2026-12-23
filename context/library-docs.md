@@ -26,38 +26,41 @@ Never rely on general training knowledge alone for library APIs — they change 
 
 ---
 
-## InsForge
+## Supabase
 
-**Check first:** Check AGENTS.md for an installed InsForge skill. If an InsForge MCP server is configured — use it. The skill/MCP will have the latest API patterns.
+Follow the [Next.js SSR guide](https://supabase.com/docs/guides/auth/server-side/nextjs). At feature 02 install `@supabase/supabase-js` and `@supabase/ssr`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's Connect dialog in local and deployment environments. Use the publishable key with the user's session in both clients. Keep privileged keys out of this flow.
+
+Enable [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) and [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) in Supabase Auth. Register the Supabase callback shown in the dashboard (typically `https://<project-ref>.supabase.co/auth/v1/callback`) with each provider. Store provider credentials in Supabase. Set the production Site URL and [allow redirects](https://supabase.com/docs/guides/auth/redirect-urls) to `http://localhost:3000/callback` and the exact production callback URL.
 
 ### Client vs Server
 
 Two separate instances — never mix them:
 
 ```typescript
-// lib/insforge-client.ts — browser context only
-import { createBrowserClient } from "@insforge/ssr";
+// lib/supabase-client.ts — browser context only
+import { createBrowserClient } from "@supabase/ssr";
 
-export const insforge = createBrowserClient(
-  process.env.NEXT_PUBLIC_INSFORGE_URL!,
-  process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!,
+export const supabase = createBrowserClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 );
 ```
 
 ```typescript
-// lib/insforge-server.ts — server context only
-import { createServerClient } from "@insforge/ssr";
+// lib/supabase-server.ts — server context only
+import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export const createInsforgeServer = async () => {
+export const createSupabaseServer = async (readOnly = false) => {
   const cookieStore = await cookies();
   return createServerClient(
-    process.env.NEXT_PUBLIC_INSFORGE_URL!,
-    process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
+          if (readOnly) return; // Server Components rely on Proxy for refresh.
           cookiesToSet.forEach(({ name, value, options }) =>
             cookieStore.set(name, value, options),
           );
@@ -71,7 +74,7 @@ export const createInsforgeServer = async () => {
 **Rules:**
 
 - Browser client — Client Components, browser-side auth state, realtime subscriptions
-- Server client — Server Components, API routes, Server Actions, agent functions
+- Use `createSupabaseServer(true)` in read-only Server Components. Use the writable default in Route Handlers and Server Actions. Pass the request client into agent functions.
 - Never use browser client in server context
 - Never use server client in browser context
 
@@ -79,37 +82,41 @@ export const createInsforgeServer = async () => {
 
 ### Auth
 
+1. On login call `supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + "/callback" } })` with the browser client and provider `"google"` or `"github"`. Show a retry option on error.
+2. In `app/(auth)/callback/route.ts`, read the GET query parameter `code` and call `await supabase.auth.exchangeCodeForSession(code)` with the writable server client. Redirect to /dashboard on success and /login with a generic error on failure or missing code.
+3. In root `proxy.ts`, use a request-scoped SSR client with request cookie reads. Forward refreshed cookies to both the request and outgoing response, preserving cookie options and cache headers even on redirects. Call `auth.getClaims()` to validate the token. Include the homepage for signed-in CTAs and allow public routes through. Exclude static assets.
+4. Verify identity before server reads and writes. Never authorize with `getSession()` alone. Avoid shared caching of authenticated responses.
+
 ```typescript
-// Get current user in server context
-const insforge = await createInsforgeServer();
-const {
-  data: { user },
-  error,
-} = await insforge.auth.getUser();
-if (!user) redirect("/login");
+// Server Action or Route Handler
+const supabase = await createSupabaseServer();
+const { data: { user }, error: authError } = await supabase.auth.getUser();
+if (authError || !user) throw new Error("Authentication required");
 ```
 
----
+### Row level security
+
+Enable [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) on all four public tables. Grant only required operations to authenticated users. Use `(select auth.uid()) = id` for profiles and `(select auth.uid()) = user_id` for jobs, agent_runs and agent_logs. Apply USING for reads and existing rows and WITH CHECK for inserts and updates. Derive ownership from verified identity. Test with two users and an anonymous client.
 
 ### DB Queries
 
 ```typescript
 // Read
-const { data, error } = await insforge
+const { data, error } = await supabase
   .from("jobs")
   .select("*")
   .eq("user_id", user.id)
   .order("found_at", { ascending: false });
 
 // Insert
-const { data, error } = await insforge
+const { data: inserted, error: insertError } = await supabase
   .from("jobs")
   .insert({ user_id: user.id, title, company, match_score })
   .select()
   .single();
 
 // Update
-const { error } = await insforge
+const { error: updateError } = await supabase
   .from("jobs")
   .update({ company_research: dossier })
   .eq("id", jobId)
@@ -118,7 +125,7 @@ const { error } = await insforge
 
 **Rules:**
 
-- Always scope queries to `user_id` — never query without user filter
+- Filter by `profiles.id` or `user_id` on the other tables
 - Always handle the `error` return — never assume success
 - Use `.single()` when expecting exactly one row
 
@@ -127,31 +134,22 @@ const { error } = await insforge
 ### Storage
 
 ```typescript
-// Upload file
-const { data, error } = await insforge.storage
-  .from("resumes")
-  .upload(`${userId}/resume.pdf`, fileBuffer, {
-    contentType: "application/pdf",
-    upsert: true, // overwrites existing file
-  });
+const bucket = supabase.storage.from("resumes");
+const path = user.id + "/resume.pdf";
+const { error: uploadError } = await bucket.upload(path, fileBuffer, {
+  contentType: "application/pdf",
+  upsert: true,
+});
+if (uploadError) throw uploadError;
+// Save path to profiles.resume_pdf_path after successful upload.
 
-// Get public URL
-const { data } = insforge.storage
-  .from("resumes")
-  .getPublicUrl(`${userId}/resume.pdf`);
-
-const url = data.publicUrl;
+// On a separate download request, derive path again from the verified user.
+const { data: link, error: linkError } = await bucket.createSignedUrl(path, 60);
+if (linkError) throw linkError;
+// Return link.signedUrl to the owner only.
 ```
 
-**Storage paths:**
-
-- Base resume: `resumes/{user_id}/resume.pdf`
-
-**Rules:**
-
-- Always use `upsert: true` for base resume uploads — overwrites existing file
-- Always save the public URL back to the DB after upload
-- Never write files to disk — always upload buffer directly to storage
+Apply the [Storage policies](https://supabase.com/docs/guides/storage/security/access-control) in [architecture.md](architecture.md#supabase-storage) before uploading. Overwrites require SELECT and UPDATE in addition to INSERT. Upload buffers directly. Never persist [signed download links](https://supabase.com/docs/guides/storage/serving/downloads).
 
 ---
 
@@ -635,8 +633,8 @@ const ResumePDF = ({ profile }: { profile: Profile }) => (
 // Generate buffer
 const buffer = await renderToBuffer(<ResumePDF profile={profile} />)
 
-// Upload directly to InsForge Storage
-await insforge.storage
+// Upload directly to Supabase Storage
+await supabase.storage
   .from('resumes')
   .upload(`${userId}/resume.pdf`, buffer, {
     contentType: 'application/pdf',
@@ -653,8 +651,8 @@ Only use these — others are silently ignored:
 - Server-side only — never import in client components
 - Always use `renderToBuffer` — not `renderToStream` or `PDFDownloadLink`
 - PDF generation only in `app/api/resume/` routes
-- Generated buffer uploaded directly to InsForge Storage — never written to disk
-- Always save public URL to DB after upload
+- Generated buffer uploaded directly to Supabase Storage — never written to disk
+- Save only the private object key to profiles.resume_pdf_path after a successful upload
 
 ---
 

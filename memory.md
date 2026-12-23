@@ -20,7 +20,7 @@ Lint and production build passed. Verified all images loaded and no horizontal o
 
 ## Next session starts with
 
-Begin feature 02 after the required project reading. Check installed Next.js route protection guidance and InsForge integration availability. Build and verify the Google and GitHub login UI, then implement OAuth, session handling, protected routes and signed-in homepage CTA routing to the dashboard.
+Begin feature 02 after the required project reading. Follow the Supabase setup in context/library-docs.md and the installed Next.js Proxy guidance. Supabase packages and project configuration are still pending. Build and verify the Google and GitHub login UI, then implement OAuth, session handling, protected routes and signed-in homepage CTA routing to the dashboard.
 
 ## Open questions
 
