@@ -214,3 +214,10 @@ Last updated: 2026-12-22
 | Hover state | Navigation links use the landing hover rule |
 | Accent usage | text-accent-dark |
 | Shadow | none |
+
+### TrackedLink
+
+File: components/analytics/TrackedLink.tsx
+Last updated: 2026-12-23
+
+Preserve the parent link classes, children and aria-current. Tracking adds no styling or wrapper elements. Used by Navbar, Footer and CallToAction.

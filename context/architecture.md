@@ -19,6 +19,8 @@
 
 ## Folder Structure
 
+Next.js initializes browser analytics through root `instrumentation-client.ts`.
+
 ```
 /
 ├── AGENTS.md
@@ -33,7 +35,7 @@
 │   ├── build-plan.md
 │   └── progress-tracker.md
 ├── app/
-│   ├── layout.tsx                          → Root layout, PostHog provider
+│   ├── layout.tsx                          → Root layout
 │   ├── page.tsx                            → Homepage
 │   ├── (auth)/
 │   │   ├── login/
@@ -99,7 +101,7 @@
 │   ├── browserbase.ts                     → Browserbase session creation + management
 │   ├── stagehand.ts                       → Stagehand initialisation with Browserbase session
 │   ├── adzuna.ts                          → Adzuna API client
-│   ├── posthog-client.ts                  → PostHog browser client
+
 │   ├── posthog-server.ts                  → PostHog server client
 │   └── utils.ts                           → Shared utility functions
 └── types/

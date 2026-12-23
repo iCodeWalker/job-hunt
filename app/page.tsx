@@ -39,7 +39,7 @@ function Landing({ href }: { href?: "/dashboard" | "/login" }) {
               Your next job search can feel a lot less overwhelming
             </h2>
             <p className="sm:text-lg">Set up your profile, upload your resume, and start finding matches in minutes.</p>
-            <CallToAction href={href} />
+            <CallToAction href={href} placement="closing" />
           </section>
           <div className="landing-divider" />
         </main>

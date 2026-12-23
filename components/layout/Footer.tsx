@@ -1,3 +1,4 @@
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,9 +9,9 @@ export function Footer(): React.JSX.Element {
         <Image src="/logo.png" width={124} height={42} alt="JobPilot" />
       </Link>
       <nav aria-label="Footer" className="flex flex-wrap justify-center gap-4 text-sm sm:gap-8 sm:px-4 sm:text-base">
-        <Link href="/dashboard">Dashboard</Link>
-        <Link href="/privacy-policy">Privacy Policy</Link>
-        <Link href="/terms">Terms &amp; Condition</Link>
+        <TrackedLink event="navigation_clicked" placement="footer" href="/dashboard">Dashboard</TrackedLink>
+        <TrackedLink event="navigation_clicked" placement="footer" href="/privacy-policy">Privacy Policy</TrackedLink>
+        <TrackedLink event="navigation_clicked" placement="footer" href="/terms">Terms &amp; Condition</TrackedLink>
       </nav>
     </footer>
   );

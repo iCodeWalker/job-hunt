@@ -206,6 +206,8 @@ Full width layout on all pages. No sidebar.
 
 ## PostHog Events
 
+Current events include `cta_clicked`, `navigation_clicked`, `login_started`, `login_failed`, `user_signed_in`, `user_signed_out` and `sign_out_failed`. The following events are reserved for upcoming features.
+
 ```typescript
 job_search_started; // { userId, jobTitle, location }
 job_found; // { userId, source, matchScore }

@@ -8,9 +8,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Phase:** 1 — Foundation
 
-**Last completed:** 01 Homepage UI
+**Last completed:** 03 PostHog Initialization. CTA, navigation and authentication tracking implemented. Live ingestion remains unverified.
 
-**In progress:** 02 Auth. The login UI, PKCE callback, session checks, protected routes and homepage links are implemented. Enable Google and GitHub in Supabase and verify both sign-ins, refresh and sign-out before marking complete.
+**In progress:** 02 Auth. The login UI, PKCE callback, session checks, protected routes and homepage links are implemented. Verify both sign-ins, refresh and sign-out before marking complete.
 
 ---
 
@@ -20,7 +20,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 01 Homepage
 - [ ] 02 Auth
-- [ ] 03 PostHog Initialization
+- [x] 03 PostHog Initialization
 - [ ] 04 Database Schema
 
 ### Phase 2 — Profile Page

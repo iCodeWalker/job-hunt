@@ -226,12 +226,19 @@ All PostHog events must use these exact event names. Never invent new event name
 
 | Event                | When                                       | Key Properties             |
 | -------------------- | ------------------------------------------ | -------------------------- |
-| `job_search_started` | Find Jobs button clicked                   | userId, jobTitle, location |
+| `cta_clicked` | Primary action or Find Your First Match clicked | placement, destination, page |
+| `navigation_clicked` | Header or footer navigation link clicked | placement, destination, page |
+| `login_started` | OAuth provider selected | auth_provider |
+| `login_failed` | Provider unavailable or OAuth initiation failed | auth_provider, reason |
+| `user_signed_in` | OAuth exchange created a session | userId, auth_provider |
+| `user_signed_out` | Local sign-out succeeded | userId, page |
+| `sign_out_failed` | Local sign-out failed for an identified user | userId, page |
+| `job_search_started` | A job search actually starts | userId, jobTitle, location |
 | `job_found`          | Each job discovered and saved              | userId, source, matchScore |
 | `profile_completed`  | User saves complete profile for first time | userId                     |
 | `company_researched` | Company research dossier generated         | userId, jobId, company     |
 
-These four events are the only events in this project. Do not add more without updating this list first.
+Use header, hero, closing or footer for placement. Use route paths without query strings for page and destination. Reserve job and profile completion events for the corresponding features.
 
 `job_found` powers the Jobs Found Over Time and Match Score Distribution dashboard charts.
 `company_researched` powers the Company Research Activity dashboard chart.
@@ -252,8 +259,8 @@ All environment variables defined in `.env.local` for development. Never hardcod
 | `OPENAI_API_KEY`                | agent/ functions       |
 | `ADZUNA_APP_ID`                 | lib/adzuna.ts          |
 | `ADZUNA_APP_KEY`                | lib/adzuna.ts          |
-| `NEXT_PUBLIC_POSTHOG_KEY`       | lib/posthog-client.ts  |
-| `NEXT_PUBLIC_POSTHOG_HOST`      | lib/posthog-client.ts  |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | instrumentation-client.ts and lib/posthog-server.ts |
+| `NEXT_PUBLIC_POSTHOG_HOST` | next.config.ts and lib/posthog-server.ts |
 
 `NEXT_PUBLIC_` prefix means the variable is exposed to the browser. Never add `NEXT_PUBLIC_` to secret keys.
 

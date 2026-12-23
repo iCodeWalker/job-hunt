@@ -545,60 +545,13 @@ const result = JSON.parse(response.choices[0].message.content!);
 
 **Check first:** Check AGENTS.md for an installed PostHog skill. If a PostHog MCP server is configured — use it. The skill/MCP will have the latest client and server patterns.
 
-### Client Setup (Browser)
+### Browser and server tracking
 
-```typescript
-// lib/posthog-client.ts
-import posthog from "posthog-js";
-
-export function initPostHog() {
-  if (typeof window !== "undefined") {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST!,
-      capture_pageview: false, // manual pageview tracking
-    });
-  }
-}
-
-// Capture event client-side
-posthog.capture("job_found", {
-  userId,
-  source: "search",
-  matchScore: score,
-});
-```
-
-### Server Setup
-
-```typescript
-// lib/posthog-server.ts
-import { PostHog } from "posthog-node";
-
-export const createPostHogServer = () =>
-  new PostHog(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-    host: process.env.NEXT_PUBLIC_POSTHOG_HOST!,
-    flushAt: 1, // send immediately
-    flushInterval: 0, // no batching — Next.js functions are short-lived
-  });
-
-// Always use and shutdown in the same function
-const posthog = createPostHogServer();
-posthog.capture({
-  distinctId: userId,
-  event: "company_researched",
-  properties: { userId, jobId, company },
-});
-await posthog.shutdown(); // required — ensures event is sent
-```
-
-**Rules:**
-
-- Always call `await posthog.shutdown()` in server-side functions — events are lost without it
-- `flushAt: 1` and `flushInterval: 0` always set on server client
-- Event names must match exactly the list in `code-standards.md`
-- Always include `userId` as a property on every server-side event
-- Call `posthog.identify(userId)` after login on client side
-- Call `posthog.reset()` on logout on client side
+- Configure NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN and NEXT_PUBLIC_POSTHOG_HOST. Next.js loads instrumentation-client.ts once before hydration. Browser traffic uses /ingest through next.config.ts. Reuse this instance across routes.
+- Use components/analytics/TrackedLink.tsx for CTA and navigation clicks. Compare placement, page and destination in PostHog. Do not include query strings or user input in custom click properties.
+- LoginButtons tracks provider selection and initiation errors. The OAuth callback records success. The sign-out action records the result. Supabase state changes identify the user by ID and reset the browser identity after logout.
+- Use captureServerEvent in lib/posthog-server.ts with the verified user's ID as distinctId. The shared client adds userId, uses flushAt 1 and flushInterval 0, and awaits a flush before returning. Do not shut down the shared client per request.
+- See code-standards.md for event names. In PostHog, filter by cta_clicked with destination /login, then login_started and user_signed_in to inspect conversion.
 
 ---
 

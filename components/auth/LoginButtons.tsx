@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { createSupabaseBrowser } from "@/lib/supabase-client";
 
 type Provider = "Google" | "GitHub";
@@ -10,16 +11,23 @@ export function LoginButtons({ failed }: { failed: boolean }) {
   const retry = "Sign-in did not finish. Try again or choose another provider.";
   const [message, setMessage] = useState(failed ? retry : "");
 
+  // Server-side sign-out redirects here without a client auth event, so end the identified session on arrival.
+  useEffect(() => {
+    if (posthog.get_property("$user_state") === "identified") posthog.reset();
+  }, []);
+
   async function login(provider: Provider) {
     setPending(provider);
     setMessage("");
+    const id = provider === "Google" ? "google" : "github";
+    posthog.capture("login_started", { auth_provider: id });
     try {
-      const id = provider === "Google" ? "google" : "github";
       const settings = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/settings", {
         headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
         signal: AbortSignal.timeout(8000),
       });
       if (settings.ok && (await settings.json()).external?.[id] === false) {
+        posthog.capture("login_failed", { auth_provider: id, reason: "provider_unavailable" });
         setMessage(provider + " sign-in is unavailable. Please try again later.");
         setPending(null);
         return;
@@ -31,6 +39,7 @@ export function LoginButtons({ failed }: { failed: boolean }) {
       });
       if (error) throw error;
     } catch {
+      posthog.capture("login_failed", { auth_provider: id, reason: "oauth_error" });
       setMessage(retry);
       setPending(null);
     }
