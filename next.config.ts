@@ -5,7 +5,7 @@ const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://
 const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["pdf-parse"],
   async rewrites() {
     return [
       {

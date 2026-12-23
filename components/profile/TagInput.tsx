@@ -1,8 +1,14 @@
 import { useId, useState } from "react";
 
-type Props = { label: string; placeholder: string; tags: string[]; onChange: (tags: string[]) => void };
+type Props = {
+  label: string;
+  placeholder: string;
+  tags: string[];
+  added?: string[];
+  onChange: (tags: string[]) => void;
+};
 
-export function TagInput({ label, placeholder, tags, onChange }: Props): React.JSX.Element {
+export function TagInput({ label, placeholder, tags, added, onChange }: Props): React.JSX.Element {
   const [draft, setDraft] = useState("");
   const id = useId();
   function add(): void {
@@ -49,8 +55,9 @@ export function TagInput({ label, placeholder, tags, onChange }: Props): React.J
           {tags.map((tag) => (
             <li
               key={tag}
-              className="flex max-w-full items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 font-semibold wrap-anywhere"
+              className={`flex max-w-full items-center gap-1 rounded-md border px-3 py-1.5 font-semibold wrap-anywhere ${added?.includes(tag) ? "border-accent bg-accent-muted" : "border-border bg-background"}`}
             >
+              {added?.includes(tag) && <span className="sr-only">Added </span>}
               {tag}
               <button
                 type="button"

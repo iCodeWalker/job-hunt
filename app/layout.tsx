@@ -6,8 +6,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "JobPilot | AI Job Search Assistant",
-  description: "Find matching jobs, research companies and prepare for your next application with JobPilot.",
+  title: "JobHunt | AI Job Search Assistant",
+  description: "Find matching jobs, research companies and prepare for your next application with JobHunt.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

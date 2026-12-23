@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import logo from "@/public/logo.png";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
@@ -18,7 +19,7 @@ export function Navbar(): React.JSX.Element {
     <header className="landing border-b border-border-light bg-surface text-text-black">
       <div className="grid justify-items-center gap-y-2 py-3 sm:h-[79px] sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:py-0">
         <Link href="/" className="sm:justify-self-start">
-          <Image src="/logo.png" width={124} height={42} alt="JobPilot" />
+          <Image src={logo} width={124} height={42} alt="JobHunt" />
         </Link>
         <nav aria-label="Main" className="flex gap-6 text-sm font-medium sm:gap-9 sm:text-base">
           {links.map(({ href, label }) => (

@@ -1,8 +1,8 @@
 import type { Role } from "@/lib/profile";
-type Props = { roles: Role[]; onChange: (roles: Role[]) => void };
+type Props = { roles: Role[]; updatedRoles?: Role[]; onChange: (roles: Role[]) => void };
 const empty: Role = { company: "", title: "", start: "", end: "", current: false, responsibilities: "" };
 
-export function WorkExperience({ roles, onChange }: Props): React.JSX.Element {
+export function WorkExperience({ roles, updatedRoles, onChange }: Props): React.JSX.Element {
   function edit(index: number, patch: Partial<Role>): void {
     onChange(roles.map((role, i) => (i === index ? { ...role, ...patch } : role)));
   }
@@ -32,12 +32,14 @@ export function WorkExperience({ roles, onChange }: Props): React.JSX.Element {
         const field =
           "block min-w-0 w-full rounded-md border border-border bg-surface px-4 py-2 text-sm font-normal text-text-primary normal-case shadow-sm outline-accent disabled:bg-background disabled:text-text-muted disabled:shadow-none";
         const label = "flex min-w-0 flex-col gap-1.5 text-xs font-bold text-text-dark/90 uppercase";
+        const updated = updatedRoles?.includes(roles[i]);
         return (
           <fieldset
             key={i}
-            className="grid min-w-0 grid-cols-1 gap-4 rounded-lg border border-border bg-surface-secondary p-4 sm:grid-cols-2 sm:p-5"
+            className={`grid min-w-0 grid-cols-1 gap-4 rounded-lg border bg-surface-secondary p-4 sm:grid-cols-2 sm:p-5 ${updated ? "border-accent" : "border-border"}`}
           >
             <legend className="sr-only">Role {i + 1}</legend>
+            {updated && <span className="text-xs font-bold text-accent-dark sm:col-span-2">Updated role</span>}
             <label className={label}>
               Company Name
               <input

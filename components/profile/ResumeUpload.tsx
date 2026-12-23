@@ -4,9 +4,19 @@ import { useRef, useState } from "react";
 
 import { MAX_RESUME_BYTES } from "@/lib/resume";
 
-type Props = { owner: string; initialResume: boolean };
+type Props = {
+  owner: string;
+  initialResume: boolean;
+  extracting: boolean;
+  locked: boolean;
+  onExtract: () => Promise<void>;
+  onUpload: () => void;
+  notice: string;
+};
 
-export function ResumeUpload({ owner, initialResume }: Props): React.JSX.Element {
+export function ResumeUpload({
+  owner, initialResume, extracting, locked, onExtract, onUpload, notice,
+}: Props): React.JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [uploaded, setUploaded] = useState(initialResume);
@@ -15,7 +25,8 @@ export function ResumeUpload({ owner, initialResume }: Props): React.JSX.Element
   const [message, setMessage] = useState("");
   async function select(files: FileList): Promise<void> {
     const pdf = files[0];
-    if (!pdf || uploading.current) return;
+    if (!pdf || uploading.current || extracting || locked) return;
+    onUpload();
     if (
       files.length !== 1 ||
       !pdf.name.toLowerCase().endsWith(".pdf") ||
@@ -67,7 +78,7 @@ export function ResumeUpload({ owner, initialResume }: Props): React.JSX.Element
       />
       <button
         type="button"
-        disabled={busy}
+        disabled={busy || extracting || locked}
         aria-busy={busy}
         onClick={() => input.current?.click()}
         onDragOver={(e) => {
@@ -117,6 +128,27 @@ export function ResumeUpload({ owner, initialResume }: Props): React.JSX.Element
       <p role="status" className="text-text-dark not-empty:mt-3">
         {message}
       </p>
+      {uploaded && !busy && (
+        <div className="mt-4">
+          <p id="extraction-info" className="mb-3 text-text-secondary">
+            Extraction sends your resume text to OpenAI. Review changes before saving your profile.
+          </p>
+          <button
+            type="button"
+            aria-describedby="extraction-info"
+            aria-busy={extracting}
+            disabled={extracting || locked}
+            onClick={() => {
+              setMessage("");
+              void onExtract();
+            }}
+            className="cursor-pointer rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark disabled:cursor-default disabled:opacity-60"
+          >
+            {extracting ? "Extracting profile information…" : "Extract from Resume"}
+          </button>
+          <p role="status" className="text-text-dark not-empty:mt-3">{notice}</p>
+        </div>
+      )}
       <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
         <p className="text-text-secondary">Need a fresh document based on the fields below?</p>
         <button

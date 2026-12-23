@@ -8,9 +8,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Phase:** 2 — Profile Page
 
-**Last completed:** 06 Profile Save Logic. Profile data loads from Supabase. Partial saves, Cover Letter Tone, live completion, the first-completion event and independent private PDF uploads are implemented.
+**Latest implementation:** 07 AI Profile Extraction from Resume. Live verification is pending. Feature 06 Profile Save Logic is complete.
 
-**Next:** 07 AI Profile Extraction from Resume. Verify upload, replacement and viewing with a disposable signed-in account before using real resumes. Live PostHog ingestion remains unverified.
+**Next:** Verify extraction with available OpenAI credits and disposable signed-in accounts. Check PDF upload, replacement, viewing and cross-user denial with synthetic data. Then continue to 08 Resume PDF Generation from Profile. Live PostHog ingestion remains unverified.
 
 ---
 
@@ -27,7 +27,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 05 Profile Page — Full UI
 - [x] 06 Profile Save Logic
-- [ ] 07 AI Profile Extraction from Resume
+- [ ] 07 AI Profile Extraction from Resume (implemented, live verification pending)
 - [ ] 08 Resume PDF Generation from Profile
 
 ### Phase 3 — Find Jobs Page
@@ -51,6 +51,12 @@ Update this file after every completed feature. Any AI agent reading this should
 ---
 
 ## Decisions Made During Build
+
+2026-12-23 — Feature 07 reads the owner's private PDF on explicit request and sends extracted text to GPT-4o. The server accepts OPENAI_API_KEY or OPEN_AI_KEY. Extraction requires readable text (at least 50 non-whitespace characters, up to 40,000 total characters and 20 pages). Review updates the local draft only. Preserve account email, work authorization and job preferences, combine tags and keep the three most recent roles. Undo restores the full previous draft. Save Profile persists changes.
+
+The synthetic live request returned HTTP 429 (exhausted API credits). Retry with RUN_LIVE_RESUME=1 and node --env-file=.env.local --test tests/extraction.test.mjs. Automated tests use simulated storage, authentication and model responses by default. Isolated Edge checks covered 320, 390, 768 and 1470 px, Undo and simulated saving.
+
+2026-12-23 — Adopted the JobHunt Flight logo, matching favicon and JobHunt name across the application. The public PNG filenames and original dimensions are unchanged.
 
 2026-12-23 — Feature 06 saves only on Save Profile. PDFs upload immediately and replace the owner's active file. Cover Letter Tone defaults to Formal. LinkedIn connection and resume generation remain previews. Migration 20261223121408 added the first-completion timestamp and 5 MB bucket limit. Supabase rollback tests passed for access isolation and completion history. The application checks used simulated SDK responses for successful saves and PDF transfers.
 

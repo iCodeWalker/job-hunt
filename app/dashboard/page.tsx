@@ -9,7 +9,7 @@ async function Account({ searchParams }: PageProps<"/dashboard">) {
 
   return (
     <section className="w-full max-w-[432px] rounded-2xl border border-border bg-surface p-8 text-center shadow-sm">
-      <h1 className="text-2xl font-semibold">JobPilot dashboard</h1>
+      <h1 className="text-2xl font-semibold">JobHunt dashboard</h1>
       <p className="mt-3 break-words text-sm">Signed in as {user.email ?? user.id}</p>
       {(await searchParams).error === "logout" && (
         <p role="alert" className="mt-3">Could not sign out. Please try again.</p>

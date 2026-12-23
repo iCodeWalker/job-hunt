@@ -4,7 +4,7 @@ import { ProfileForm } from "@/components/profile/ProfileForm";
 import { profileDraft } from "@/lib/profile";
 import { createSupabaseServer, getCurrentUser } from "@/lib/supabase-server";
 
-export const metadata = { title: "Profile | JobPilot" };
+export const metadata = { title: "Profile | JobHunt" };
 
 async function AuthenticatedProfile(): Promise<React.JSX.Element> {
   const user = await getCurrentUser();

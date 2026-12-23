@@ -1,4 +1,5 @@
 import Image from "next/image";
+import agentLog from "@/public/images/agnet-log.png";
 
 const panels = {
   search: {
@@ -7,17 +8,17 @@ const panels = {
     alt: "Jobs compared by company, match score, salary and source",
     items: [
       ["Find jobs that actually fit", "Search by title and location or paste a job link. Get matched roles you can quickly scan."],
-      ["Know the Company Before You Apply", "Stop guessing what a company is about. JobPilot browses their site and gives you everything you need to apply with confidence."],
+      ["Know the Company Before You Apply", "Stop guessing what a company is about. JobHunt browses their site and gives you everything you need to apply with confidence."],
       ["Keep track of every application", "Keep a clear view of every job you’ve found, tailored. Your activity and progress all stay in one simple place."],
     ],
   },
   matching: {
     title: "Apply With More Confidence, Every Time",
-    image: "/images/agnet-log.png",
+    image: agentLog,
     alt: "Example agent log showing job scanning and filtering",
     items: [
       ["Understand your match score", "See how your profile lines up with each role before you apply. Get a clear breakdown of what fits and what’s missing."],
-      ["AI-Powered Job Matching", "Stop guessing which jobs are worth applying to. JobPilot scores every role against your actual skills so you focus on the ones that matter."],
+      ["AI-Powered Job Matching", "Stop guessing which jobs are worth applying to. JobHunt scores every role against your actual skills so you focus on the ones that matter."],
       ["Focus on the right roles", "Filter out low fit jobs and stay on the ones that actually matter. Spend less time sorting and more time applying."],
     ],
   },

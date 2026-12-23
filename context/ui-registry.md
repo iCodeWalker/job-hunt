@@ -79,6 +79,8 @@ Last updated: 2026-12-23
 | Description | mt-1 text-sm text-text-secondary |
 | Sections | gap-5 border-b border-border py-8 |
 | Save | mt-8 rounded-lg bg-accent py-3.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark |
+| Extraction review | rounded-xl border border-accent bg-accent-muted p-5 gap-3 |
+| Undo extraction | font-semibold text-accent-dark hover:underline |
 
 **Pattern notes**
 
@@ -147,6 +149,8 @@ Last updated: 2026-12-23
 
 Keep selection neutral and generation accented. The whole drop area opens the file picker. Upload immediately, announce progress and switch to Replace Resume after success. Show View Resume in font-semibold text-accent-dark hover:underline. Generation remains a preview.
 
+Show Extract from Resume only after upload. Use rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark disabled:opacity-60. Put the OpenAI disclosure above it in text-text-secondary. Lock extraction and replacement during review until Save or Undo.
+
 ### ProfileField
 
 File: components/profile/ProfileField.tsx
@@ -164,6 +168,8 @@ Last updated: 2026-12-23
 **Pattern notes**
 
 Muted fields may still be editable. Use readOnly for the account email.
+
+Mark extracted values beside the label with an Updated badge using rounded bg-accent-muted px-1.5 text-accent-dark normal-case.
 
 ### TagInput
 
@@ -183,6 +189,8 @@ Last updated: 2026-12-23
 
 Use for skills and industries. Add, Enter and comma commit tags.
 
+Use border-accent bg-accent-muted and an accessible Added label for newly extracted tags during review.
+
 ### WorkExperience
 
 File: components/profile/WorkExperience.tsx
@@ -201,6 +209,8 @@ Last updated: 2026-12-23
 **Pattern notes**
 
 Use ProfileField label styling. Disable the end month for current roles. Hide Add role at three entries. Allow removal of the final role and show an empty state for first-time job seekers.
+
+Use border-accent on extracted role cards and text-xs font-bold text-accent-dark for the Updated role label.
 
 ---
 
@@ -229,6 +239,10 @@ Temporary account view until feature 14.
 ### Homepage
 
 Homepage components inherit `bg-surface text-text-slate` from `app/page.tsx`. Navigation hover and link focus use the accent tokens in `app/globals.css`. The dashboard shadow is part of the image.
+
+### JobHunt branding
+
+Use the transparent Flight wordmark from `public/logo.png` in the navbar, footer and sign-in card. Set the alternative text to JobHunt. The browser icon in `app/favicon.ico` uses the bird alone. Import the logo and branded screenshots statically so their asset URLs change with their content.
 
 ### Navbar
 

@@ -7,6 +7,7 @@ type Props = Omit<ComponentProps<"input">, "onChange"> & {
   onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLSelectElement>;
   wide?: boolean;
   muted?: boolean;
+  updated?: boolean;
 };
 
 export function ProfileField({
@@ -16,6 +17,7 @@ export function ProfileField({
   onChange,
   wide,
   muted,
+  updated,
   ...input
 }: Props): React.JSX.Element {
   const style =
@@ -24,7 +26,10 @@ export function ProfileField({
     <label
       className={`flex min-w-0 flex-col gap-1.5 text-xs font-bold uppercase text-text-dark/90 ${wide ? "sm:col-span-2" : ""}`}
     >
-      {label}
+      <span>
+        {label}
+        {updated && <span className="ml-2 rounded bg-accent-muted px-1.5 text-accent-dark normal-case">Updated</span>}
+      </span>
       {options ? (
         <span className="relative">
           <select

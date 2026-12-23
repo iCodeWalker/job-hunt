@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase-server";
 import Image from "next/image";
+import logo from "@/public/logo.png";
 import Link from "next/link";
 import { LoginButtons } from "@/components/auth/LoginButtons";
 
-export const metadata = { title: "Sign in | JobPilot" };
+export const metadata = { title: "Sign in | JobHunt" };
 
 async function LoginOptions({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect("/profile");
@@ -26,7 +27,7 @@ export default function LoginPage(props: PageProps<"/login">) {
             Secure sign-in with Supabase
           </span>
           <h2 className="mt-6 text-balance text-[clamp(2rem,5.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.055em] text-text-black md:mt-10">
-            Find your next role with JobPilot.
+            Find your next role with JobHunt.
           </h2>
           <p className="mt-5 max-w-[420px] text-pretty text-sm leading-relaxed text-text-dark sm:text-lg">
             Match your skills to open roles, research companies, and keep your search in one place.
@@ -40,7 +41,7 @@ export default function LoginPage(props: PageProps<"/login">) {
             <h1 className="text-sm text-text-dark">
               Welcome to
               <Link href="/" className="mt-2 block w-fit">
-                <Image src="/logo.png" width={134} height={45} alt="JobPilot" />
+                <Image src={logo} width={134} height={45} alt="JobHunt" />
               </Link>
             </h1>
             <p className="mt-4 text-sm leading-6 text-text-dark">Choose an account to continue.</p>

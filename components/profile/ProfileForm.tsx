@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { saveProfile } from "@/actions/profile";
+import { mergeProfile } from "@/lib/profile-merge";
+import { extractedProfile } from "@/lib/resume-extraction";
 import {
   authorizations,
   completion,
@@ -23,29 +25,68 @@ type Props = { owner: string; email: string; initial: ProfileDraft; hasResume: b
 export function ProfileForm({ owner, email, initial, hasResume }: Props): React.JSX.Element {
   const [details, setDetails] = useState(initial);
   const [saving, setSaving] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [review, setReview] = useState<{
+    before: ProfileDraft;
+    applied: ProfileDraft;
+    changed: Set<keyof ProfileDraft>;
+  }>();
+  const [notice, setNotice] = useState("");
+  async function extract(): Promise<void> {
+    if (saving || extracting || review) return;
+    setExtracting(true);
+    setNotice("");
+    setFeedback(undefined);
+    try {
+      const response = await fetch("/api/profile/extract", {
+        method: "POST",
+        headers: { "X-Profile-Owner": owner },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setNotice(result.error || "Extraction failed. Please try again.");
+        return;
+      }
+      const { draft, changed } = mergeProfile(details, extractedProfile.parse(result.data));
+      if (!changed.size) {
+        setNotice("No new profile information found.");
+        return;
+      }
+      setReview({ before: details, applied: draft, changed });
+      setDetails(draft);
+    } catch {
+      setNotice("Couldn’t extract your profile. Please try again.");
+    } finally {
+      setExtracting(false);
+    }
+  }
   const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
   function change(patch: Partial<ProfileDraft>): void {
     setDetails((current) => ({ ...current, ...patch }));
     setFeedback(undefined);
   }
   function bind(key: Exclude<keyof ProfileDraft, "skills" | "industries" | "roles">): {
+    updated: boolean;
     value: string;
     onChange: React.ChangeEventHandler<HTMLInputElement | HTMLSelectElement>;
   } {
     return {
+      updated: review?.changed.has(key) ?? false,
       value: details[key],
       onChange: (event): void => change({ [key]: event.target.value }),
     };
   }
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (saving) return;
+    if (saving || extracting) return;
     setSaving(true);
     setFeedback(undefined);
     try {
       const result = await saveProfile(owner, details);
       if (result.success) {
         setDetails(result.data);
+        setReview(undefined);
+        setNotice("");
         setFeedback({ error: false, message: "Profile saved." });
       } else setFeedback({ error: true, message: result.error });
     } catch {
@@ -63,14 +104,46 @@ export function ProfileForm({ owner, email, initial, hasResume }: Props): React.
     <main className="ph-no-capture ph-mask mx-auto grid w-full max-w-[1000px] grid-cols-1 gap-5 px-4 py-5 text-sm sm:gap-8 sm:p-8">
       <ProfileProgress {...completion(details, email)} />
       <ConnectedAccounts />
-      <ResumeUpload owner={owner} initialResume={hasResume} />
+      <ResumeUpload
+        owner={owner}
+        initialResume={hasResume}
+        extracting={extracting}
+        locked={saving || !!review}
+        onExtract={extract}
+        onUpload={() => setNotice("")}
+        notice={notice}
+      />
+      {review && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-muted p-5">
+          <p role="status">
+            {review.changed.size} {review.changed.size === 1 ? "field" : "fields"} updated from your resume.
+            {" "}Review the highlighted changes before saving.
+          </p>
+          <button
+            type="button"
+            disabled={saving}
+            className="cursor-pointer font-semibold text-accent-dark hover:underline"
+            onClick={() => {
+              setDetails(review.before);
+              setReview(undefined);
+              setFeedback(undefined);
+              setNotice("Restored your profile to the draft before extraction.");
+            }}
+          >
+            Undo extraction
+          </button>
+          <p className="w-full text-xs text-text-secondary">
+            Undo also discards edits made since extraction.
+          </p>
+        </div>
+      )}
       <form
         autoComplete="off"
         onSubmit={submit}
-        aria-busy={saving}
+        aria-busy={saving || extracting}
         className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-8"
       >
-        <fieldset disabled={saving} className="min-w-0">
+        <fieldset disabled={saving || extracting} className="min-w-0">
           <div className="border-b border-border pb-4">
             <h1 className="text-xl font-bold">Profile Information</h1>
             <p className="mt-1 text-text-secondary">
@@ -115,16 +188,22 @@ export function ProfileForm({ owner, email, initial, hasResume }: Props): React.
               label="Skills"
               placeholder="Add a skill"
               tags={details.skills}
+              added={review?.applied.skills.filter((tag) => !review.before.skills.includes(tag))}
               onChange={(skills) => change({ skills })}
             />
             <TagInput
               label="Industries Worked In (Optional)"
               placeholder="E.g. FinTech, Healthcare"
               tags={details.industries}
+              added={review?.applied.industries.filter((tag) => !review.before.industries.includes(tag))}
               onChange={(industries) => change({ industries })}
             />
           </section>
-          <WorkExperience roles={details.roles} onChange={(roles) => change({ roles })} />
+          <WorkExperience
+            roles={details.roles}
+            updatedRoles={review?.applied.roles.filter((role) => !review.before.roles.includes(role))}
+            onChange={(roles) => change({ roles })}
+          />
           <section className={section}>
             <h2 className={heading}>Education</h2>
             <ProfileField label="Highest Degree" optionalChoice options={degrees} {...bind("degree")} />
