@@ -68,6 +68,8 @@ Give both providers equal emphasis. Disable both during sign-in and show one ale
 
 ### ProfileForm
 
+Features 06 and 07 are complete. Save Profile persists the draft. Resume extraction updates the draft for review and supports Undo. PDF generation remains a preview until Feature 08.
+
 File: components/profile/ProfileForm.tsx
 Last updated: 2026-12-23
 

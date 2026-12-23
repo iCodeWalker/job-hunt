@@ -81,6 +81,8 @@ All Supabase tables and storage bucket created before any data is written.
 
 ## Phase 2 — Profile Page
 
+Features 05–07 are complete. Next up is 08 Resume PDF Generation from Profile.
+
 ### 05 Profile Page — Full UI
 
 Build the complete profile page UI with mock data. No save logic yet.
