@@ -6,13 +6,15 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Job discovery
+The shared header highlights the active section with purple text and a rounded underline. Job details keep Find Jobs active.
+
+**Phase:** Job Details Page
 
 **Completed through Feature 07.** The project owner confirmed 06 Profile Save Logic and 07 AI Profile Extraction from Resume are complete on 2026-12-24.
 
-**Current:** Feature 11 implemented. Features 07 and 08 remain paused.
+**Current:** Feature 12 implemented. Features 07 and 08 remain paused.
 
-**Next:** Verify authenticated discovery, persistence, rediscovery and PostHog ingestion after OpenAI credits are available. Feature 12 Job Details Page is next.
+**Next:** Verify authenticated discovery, persistence, rediscovery and PostHog ingestion after OpenAI credits are available. Feature 13 Company Research Agent is next.
 
 ---
 
@@ -40,7 +42,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 4 — Job Details Page
 
-- [ ] 12 Job Details Page — Full UI
+- [x] 12 Job Details Page — Full UI
 - [ ] 13 Company Research Agent
 
 ### Phase 5 — Dashboard
@@ -93,3 +95,9 @@ Live Adzuna searches covered US, UK, Canada, Australia and India. Mumbai returne
 Saved jobs use owner-scoped Supabase queries with an exact filtered count and 20 rows per page. Match score descending is the default, with original discovery date and ID tie breakers. URL parameters preserve filters across page links. Invalid or out-of-range pages return to page one.
 
 Production build and query tests passed. Edge fixtures at 390 and 1340 pixels verified page counts, link state and no horizontal page overflow. Query tests use the Supabase client with a mocked transport. Signed-in testing with a populated database remains pending.
+
+## Feature 12 - Job Details Page
+
+Job titles open /find-jobs/[id]. Back to Jobs preserves list state. Read the signed-in owner's listing and match data, with a not-found response for missing or inaccessible jobs. External posting and application links open supported Adzuna URLs in new tabs. The research card is a disabled empty state until Feature 13. Shared navigation uses Suspense for dynamic routes.
+
+Production build and targeted lint passed. 27 tests passed and two were skipped. Isolated Edge fixtures with Inter matched the reference card dimensions at 1418px and showed no page overflow with long content at 390px. Signed-in database verification remains pending.

@@ -277,7 +277,7 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Render once in app/layout.tsx. Use aria-current for the selected route. Keep the links text-only and place homepage calls to action in the page content.
+Render once in app/layout.tsx. The current section uses aria-current="page", accent-dark text and a rounded 3px accent underline. Keep the links text-only and place homepage calls to action in the page content.
 
 ### Hero
 
@@ -386,3 +386,10 @@ SearchControls submits a job title and optional location, locks inputs during di
 ## Feature 11 - Saved job controls
 
 JobFilters uses the existing dropdowns for All Matches, High Match (70+), Low Match (under 70), Match Score, Newest and Oldest. Company or role search waits 300 ms or submits on Enter. Changes return to page one. JobsTable distinguishes empty searches from an empty library. JobsPagination shows the filtered range and total, with Previous, numbered links and Next when multiple pages exist. The active page uses aria-current.
+
+## Feature 12 - Job details
+
+- JobInfo keeps the shared Navbar. Use max-w-[844px] with sm:px-6 for a 796px content column, gap-6 between sections and gap-4 inside JobMatch.
+- Major cards use rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6. Facts use four equal columns at md and two below it, with rounded-lg icon tiles.
+- Match labels use text-xs font-semibold tracking-wide text-text-secondary uppercase. Skills use rounded-full px-3 py-1 with bg-success-lightest text-success-dark or bg-accent-muted text-accent for gaps, following job-details.png.
+- CompanyResearch uses a divided header and centered py-12 empty state. The full-width application link uses rounded-lg bg-accent py-3 text-accent-foreground.

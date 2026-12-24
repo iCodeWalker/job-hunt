@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { JobsPagination } from "./JobsPagination";
-import type { View } from "@/lib/job-results";
+import { resultsUrl, type View } from "@/lib/job-results";
 import { JobsIcon } from "./JobsIcon";
 import type { Database } from "@/lib/database.types";
 
 type Row = Pick<Database["public"]["Tables"]["jobs"]["Row"],
-  "id" | "company" | "title" | "match_score" | "salary" | "found_at" | "source_url">;
+  "id" | "company" | "title" | "match_score" | "salary" | "found_at">;
 
 function MatchScore({ score }: { score: number }) {
   const color = score >= 90 ? "bg-success-alt" : score >= 80 ? "bg-info-medium" : "bg-warning";
@@ -33,7 +34,7 @@ export function JobsTable({ jobs, view, total }: { jobs: Row[]; view: View; tota
             </tr>
           </thead>
           <tbody>
-            {jobs.map(({ id, company, title, match_score, salary, found_at, source_url }) => (
+            {jobs.map(({ id, company, title, match_score, salary, found_at }) => (
               <tr key={id} className="h-[65px] border-b border-border">
                 <th scope="row" className="pl-[3.3%] font-semibold">
                   <div className="flex items-center gap-3">
@@ -43,8 +44,7 @@ export function JobsTable({ jobs, view, total }: { jobs: Row[]; view: View; tota
                     {company}
                   </div>
                 </th>
-                <td className="font-medium text-text-dark">{/^https:\/\/www\.adzuna\.(com|in|ca|co\.uk|com\.au)\//.test(source_url)
-                  ? <a href={source_url} target="_blank" rel="noopener noreferrer" className="hover:underline">{title}</a> : title}</td>
+                <td className="font-medium text-text-dark"><Link href={resultsUrl(view, view.page, id)} prefetch={false} className="hover:underline">{title}</Link></td>
                 <td>{match_score === null ? "Unscored" : <MatchScore score={match_score} />}</td>
                 <td className="text-text-dark/90">{salary ?? "Not listed"}</td>
                 <td className="text-text-secondary">{new Date(found_at).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "UTC" })}</td>

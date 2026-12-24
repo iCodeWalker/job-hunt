@@ -84,8 +84,23 @@
   padding-inline: clamp(12px, 3vw, 40px);
 }
 
-.landing nav a:hover {
+.landing nav a:hover,
+header.landing nav a[aria-current="page"] {
   color: var(--color-accent-dark);
+}
+
+header.landing nav a[aria-current="page"] {
+  position: relative;
+}
+
+header.landing nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
 }
 
 .landing a:focus-visible {

@@ -18,13 +18,13 @@ export function readView({ q, match, sort, page }: Params): View {
   };
 }
 
-export function resultsUrl(view: View, page = 1): string {
+export function resultsUrl(view: View, page = 1, jobId?: string): string {
   const params = new URLSearchParams();
   if (view.q) params.set("q", view.q);
   if (view.match !== "all") params.set("match", view.match);
   if (view.sort !== "score") params.set("sort", view.sort);
   if (page > 1) params.set("page", String(page));
-  return "/find-jobs" + (params.size ? "?" + params : "");
+  return "/find-jobs" + (jobId ? "/" + encodeURIComponent(jobId) : "") + (params.size ? "?" + params : "");
 }
 
 export function pageNumbers(current: number, last: number): number[] {
@@ -36,7 +36,7 @@ type Db = Awaited<ReturnType<typeof createSupabaseServer>>;
 
 export function savedJobs(db: Db, userId: string, view: View) {
   let query = db.from("jobs")
-    .select("id,title,company,match_score,salary,found_at,source_url", { count: "exact" })
+    .select("id,title,company,match_score,salary,found_at", { count: "exact" })
     .eq("user_id", userId);
   if (view.match === "high") query = query.gte("match_score", 70);
   if (view.match === "low") query = query.lt("match_score", 70);
