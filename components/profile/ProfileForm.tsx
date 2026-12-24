@@ -13,16 +13,17 @@ import {
   tones,
   type ProfileDraft,
 } from "@/lib/profile";
-import { ConnectedAccounts } from "./ConnectedAccounts";
+import { GeneratedResume } from "./GeneratedResume";
 import { ProfileField } from "./ProfileField";
 import { ProfileProgress } from "./ProfileProgress";
 import { ResumeUpload } from "./ResumeUpload";
 import { TagInput } from "./TagInput";
 import { WorkExperience } from "./WorkExperience";
 
-type Props = { owner: string; email: string; initial: ProfileDraft; hasResume: boolean };
+type Props = { owner: string; email: string; initial: ProfileDraft; hasResume: boolean; hasGenerated: boolean };
 
-export function ProfileForm({ owner, email, initial, hasResume }: Props): React.JSX.Element {
+export function ProfileForm({ owner, email, initial, hasResume, hasGenerated }: Props): React.JSX.Element {
+  const [saved, setSaved] = useState(initial);
   const [details, setDetails] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [extracting, setExtracting] = useState(false);
@@ -78,22 +79,28 @@ export function ProfileForm({ owner, email, initial, hasResume }: Props): React.
   }
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (saving || extracting) return;
+    await persist();
+  }
+  async function persist(): Promise<boolean> {
+    if (saving || extracting) return false;
     setSaving(true);
     setFeedback(undefined);
     try {
       const result = await saveProfile(owner, details);
       if (result.success) {
+        setSaved(result.data);
         setDetails(result.data);
         setReview(undefined);
         setNotice("");
         setFeedback({ error: false, message: "Profile saved." });
       } else setFeedback({ error: true, message: result.error });
+      return result.success;
     } catch {
       setFeedback({
         error: true,
         message: "Couldn’t confirm your save. Check your connection and try again.",
       });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -103,7 +110,6 @@ export function ProfileForm({ owner, email, initial, hasResume }: Props): React.
   return (
     <main className="ph-no-capture ph-mask mx-auto grid w-full max-w-[1000px] grid-cols-1 gap-5 px-4 py-5 text-sm sm:gap-8 sm:p-8">
       <ProfileProgress {...completion(details, email)} />
-      <ConnectedAccounts />
       <ResumeUpload
         owner={owner}
         initialResume={hasResume}
@@ -112,7 +118,11 @@ export function ProfileForm({ owner, email, initial, hasResume }: Props): React.
         onExtract={extract}
         onUpload={() => setNotice("")}
         notice={notice}
-      />
+      >
+        <GeneratedResume owner={owner} email={email} draft={details} initial={hasGenerated}
+          disabled={saving || extracting} dirty={JSON.stringify(details) !== JSON.stringify(saved)}
+          persist={persist} />
+      </ResumeUpload>
       {review && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-muted p-5">
           <p role="status">

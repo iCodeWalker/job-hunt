@@ -81,7 +81,7 @@ All Supabase tables and storage bucket created before any data is written.
 
 ## Phase 2 — Profile Page
 
-Features 05–07 are complete. Next up is 08 Resume PDF Generation from Profile.
+Features 05-07 are complete. Feature 08 is implemented with live verification pending.
 
 ### 05 Profile Page — Full UI
 
@@ -140,19 +140,14 @@ Extract from Resume button — GPT-4o reads uploaded PDF and auto-fills profile 
 
 ### 08 Resume PDF Generation from Profile
 
-Generate a clean professional PDF resume from current profile data using GPT-4o.
+Generate a professional A4 resume from the signed-in user's saved profile.
 
-**Logic:**
-
-- POST /api/resume/generate
-- Reads current profile data from profiles table
-- GPT-4o generates professional resume content:
-  - Professional summary paragraph
-  - Polished work experience bullet points
-  - Clean professional language throughout
-- @react-pdf/renderer renders GPT-4o output into clean single-page PDF using renderToBuffer()
-- Buffer uploaded to the private Supabase `resumes` bucket at {user_id}/resume.pdf with upsert: true
-- resume_pdf_path updated in profiles table
+- Require name, email, location, title, at least one skill and either a valid role or complete education. Prompt Save & Generate for unsaved edits.
+- POST /api/resume/generate uses GPT-4o for a summary and role bullets. Keep identity, contact details, skills, employers, titles, dates and education from the profile.
+- Render selectable text with @react-pdf/renderer. Prefer one page, allow two and report overflow.
+- Preview, download, regenerate or cancel without persisting. Save Resume approves the exact PDF.
+- POST /api/resume/generated saves {user_id}/generated-resume.pdf and updates generated_resume_pdf_path. GET returns a short-lived signed redirect.
+- Uploaded originals remain separate and are the sole input for extraction.
 
 ---
 

@@ -273,6 +273,7 @@ export type Database = {
           portfolio_url: string | null
           preferred_locations: string[]
           remote_preference: string | null
+          generated_resume_pdf_path: string | null
           resume_pdf_path: string | null
           salary_expectation: string | null
           skills: string[]
@@ -302,6 +303,7 @@ export type Database = {
           portfolio_url?: string | null
           preferred_locations?: string[]
           remote_preference?: string | null
+          generated_resume_pdf_path?: string | null
           resume_pdf_path?: string | null
           salary_expectation?: string | null
           skills?: string[]
@@ -330,6 +332,7 @@ export type Database = {
           portfolio_url?: string | null
           preferred_locations?: string[]
           remote_preference?: string | null
+          generated_resume_pdf_path?: string | null
           resume_pdf_path?: string | null
           salary_expectation?: string | null
           skills?: string[]

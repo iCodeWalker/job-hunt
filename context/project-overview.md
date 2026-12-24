@@ -198,7 +198,7 @@ Full width layout on all pages. No sidebar.
 - Mobile app
 - Team or multi-user accounts
 - Scheduled agent runs — manually triggered only
-- Multiple saved resume versions — one active resume per user at a time
+- Multiple saved resume versions — one uploaded original and one approved generated PDF per user, with no version history
 - Payment or subscription system
 - Browser extension
 

@@ -68,7 +68,7 @@ Give both providers equal emphasis. Disable both during sign-in and show one ale
 
 ### ProfileForm
 
-Features 06 and 07 are complete. Save Profile persists the draft. Resume extraction updates the draft for review and supports Undo. PDF generation remains a preview until Feature 08.
+Features 06 and 07 are complete. Save Profile persists the draft. Resume extraction updates the draft for review and supports Undo. Generation uses saved data after explicit approval of unsaved edits.
 
 File: components/profile/ProfileForm.tsx
 Last updated: 2026-12-23
@@ -86,7 +86,7 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Use this card treatment for Resume and Connected Accounts. Save Profile disables the form while pending. Show text-success-dark for confirmation and text-error for errors. Keep failed edits on screen. Cover Letter Tone belongs in Job Preferences and defaults to Formal.
+Place the Resume card directly below ProfileProgress. Save Profile disables the form while pending. Show text-success-dark for confirmation and text-error for errors. Keep failed edits on screen. Cover Letter Tone belongs in Job Preferences and defaults to Formal.
 
 ### ProfileProgress
 
@@ -107,29 +107,6 @@ Last updated: 2026-12-23
 
 Use the status color for the ring and icon. Hide the missing-field badges at full completion. Show progress from the loaded profile, then preview changes as the user edits.
 
-### ConnectedAccounts
-
-File: components/profile/ConnectedAccounts.tsx
-Last updated: 2026-12-23
-
-| Property | Class |
-| --- | --- |
-| Card | bg-surface border border-border rounded-xl p-5 shadow-sm |
-| Heading | text-lg font-semibold |
-| Description | mt-1 text-text-dark |
-| Account row | mt-5 gap-4 rounded-[20px] border border-border-light p-4 |
-| Icon tile | rounded-xl bg-linkedin-light |
-| Icon | fill-linkedin fill-linkedin-foreground |
-| Provider | text-base font-medium |
-| Status | text-sm text-text-secondary |
-| Action | rounded-xl bg-linkedin px-5 py-3 text-base font-medium text-linkedin-foreground |
-| Hover | hover:bg-linkedin/90 |
-| Focus | focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linkedin |
-
-**Pattern notes**
-
-Place after ProfileProgress and before ResumeUpload. Reserve LinkedIn colors for the provider icon and action. The connection toggle is a local preview.
-
 ### ResumeUpload
 
 File: components/profile/ResumeUpload.tsx
@@ -149,9 +126,45 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Keep selection neutral and generation accented. The whole drop area opens the file picker. Upload immediately, announce progress and switch to Replace Resume after success. Show View Resume in font-semibold text-accent-dark hover:underline. Generation remains a preview.
+Keep selection neutral and generation accented. The whole drop area opens the file picker. Upload immediately, announce progress and switch to Replace Resume after success. Show View Original Resume in font-semibold text-accent-dark hover:underline. The generated document has independent controls.
 
 Show Extract from Resume only after upload. Use rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark disabled:opacity-60. Put the OpenAI disclosure above it in text-text-secondary. Lock extraction and replacement during review until Save or Undo.
+
+### GeneratedResume
+
+File: components/profile/GeneratedResume.tsx
+Last updated: 2026-12-24
+
+| Property | Class |
+| --- | --- |
+| Container | grid grid-cols-1 gap-3 border-t border-border pt-5 mt-6 |
+| Title | text-base font-semibold |
+| Explanation | text-text-secondary |
+| Primary action | rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark disabled:opacity-60 |
+| Links | font-semibold text-accent-dark hover:underline |
+
+Keep inside ResumeUpload. Stack on narrow screens and align horizontally from sm. Reveal view and download links after saving. Announce errors with role=alert.
+
+### ResumeDialog
+
+File: components/profile/ResumeDialog.tsx
+Last updated: 2026-12-24
+
+| Property | Class |
+| --- | --- |
+| Container | m-auto max-h-[94dvh] w-[94vw] rounded-xl border border-border bg-surface p-4 sm:p-6 shadow-lg |
+| Heading | text-lg font-semibold |
+| Backdrop | backdrop:bg-text-primary/50 |
+| Secondary action | rounded-lg border border-border px-4 py-2.5 font-semibold text-text-dark hover:bg-surface-muted |
+
+Use native showModal with max-w-md for save confirmation and max-w-3xl for PDF review. Wrap actions, keep a separate open link and preserve the preview on retryable failures.
+
+### ResumeDocument
+
+File: components/pdf/ResumeDocument.tsx
+Last updated: 2026-12-24
+
+Server-only A4 document. Local Inter in regular and bold, navy headings, slate body, 44pt side margins, 10.5pt body, 24pt name. Prefer one page, count pages during rendering and reject overflow above two.
 
 ### ProfileField
 

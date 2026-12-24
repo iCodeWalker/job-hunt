@@ -10,7 +10,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Completed through Feature 07.** The project owner confirmed 06 Profile Save Logic and 07 AI Profile Extraction from Resume are complete on 2026-12-24.
 
-**Next:** 08 Resume PDF Generation from Profile.
+**Current:** Feature 08 is implemented. Live GPT-4o verification returned HTTP 429.
+
+**Next:** Verify live generation and the authenticated save and download flow with a synthetic profile. Then start 09 Find Jobs Page - Full UI.
 
 ---
 
@@ -28,7 +30,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 05 Profile Page — Full UI
 - [x] 06 Profile Save Logic
 - [x] 07 AI Profile Extraction from Resume
-- [ ] 08 Resume PDF Generation from Profile
+- [ ] 08 Resume PDF Generation from Profile (implemented, live verification pending)
 
 ### Phase 3 — Find Jobs Page
 
@@ -51,6 +53,12 @@ Update this file after every completed feature. Any AI agent reading this should
 ---
 
 ## Decisions Made During Build
+
+2026-12-24 — Removed the Connected Accounts card from Profile. Resume follows profile progress directly. The LinkedIn URL field remains editable.
+
+2026-12-24 - Feature 08 generates from saved professional fields only. Save & Generate handles unsaved edits. Review the actual PDF before saving, downloading or regenerating. Only an approved save replaces the generated document. Original uploads and extraction stay independent. Migration 20261223190752 deployed. Rollback tests verified owner access, foreign access denial and path constraints. The approval signature expires after 30 minutes. RESUME_PREVIEW_SECRET is optional. Without it, signing uses a key derived from the server's OpenAI credential.
+
+Real renderer tests covered selectable text, one and two pages, unsupported characters and overflow. Mocked route tests covered private previews, tamper rejection and exact-byte approval. An isolated Edge fixture checked the dialogs at 320, 390, 768 and 1470 px with simulated requests. For the live synthetic test, set RUN_LIVE_GENERATION=1 and run node --env-file=.env.local --test --test-name-pattern="live synthetic generation" tests/resume-generation.test.mjs.
 
 2026-12-23 — Feature 07 reads the owner's private PDF on explicit request and sends extracted text to GPT-4o. The server accepts OPENAI_API_KEY or OPEN_AI_KEY. Extraction requires readable text (at least 50 non-whitespace characters, up to 40,000 total characters and 20 pages). Review updates the local draft only. Preserve account email, work authorization and job preferences, combine tags and keep the three most recent roles. Undo restores the full previous draft. Save Profile persists changes.
 

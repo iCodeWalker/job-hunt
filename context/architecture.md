@@ -55,7 +55,8 @@ Next.js initializes browser analytics through root `instrumentation-client.ts`.
 │       │   ├── find/route.ts              → Trigger Adzuna job discovery
 │       │   └── research/route.ts          → Trigger company research agent
 │       ├── resume/
-│       │   ├── generate/route.ts          → Generate base resume PDF from profile
+│       │   ├── generate/route.ts          → Generate preview from saved profile
+│       │   ├── generated/route.ts          → Save or retrieve approved PDF
 │       │   └── extract/route.ts           → Extract profile data from uploaded resume PDF
 ├── agent/
 │   ├── adzuna.ts                          → Adzuna API job discovery + GPT-4o scoring
@@ -82,7 +83,7 @@ Next.js initializes browser analytics through root `instrumentation-client.ts`.
 │   ├── profile/
 │   │   ├── ProfileForm.tsx
 │   │   ├── ResumeUpload.tsx
-│   │   ├── ResumePreview.tsx
+│   │   ├── GeneratedResume.tsx
 │   │   └── CompletionIndicator.tsx
 │   ├── find-jobs/
 │   │   ├── SearchControls.tsx
@@ -178,17 +179,13 @@ Page data revalidated
 ### Resume Operations (API Routes)
 
 ```
-User uploads resume or clicks Generate
-        ↓
-API route in app/api/resume/
-        ↓
-GPT-4o processes content
-        ↓
-@react-pdf/renderer renders PDF buffer
-        ↓
-New PDF uploaded to Supabase Storage
-        ↓
-Object key saved to profiles.resume_pdf_path
+POST /api/resume saves the original PDF and sets profiles.resume_pdf_path.
+POST /api/profile/extract reads only the original.
+POST /api/resume/generate authenticates the owner, validates the saved profile,
+requests structured GPT-4o copy and renders a one- or two-page PDF in memory.
+The browser holds the preview and its owner-bound signature for approval.
+POST /api/resume/generated verifies the exact bytes and signature before upsert,
+then sets profiles.generated_resume_pdf_path. GET issues a 60-second signed link.
 ```
 
 ---
@@ -221,7 +218,8 @@ The auth signup trigger seeds a profile with the verified account ID, email and 
 | linkedin_url        | text        |                                              |
 | portfolio_url       | text        |                                              |
 | work_authorization  | text        | citizen / permanent_resident / visa_required |
-| resume_pdf_path      | text        | Object key in the private resumes bucket       |
+| resume_pdf_path      | text        | Original upload key in the private resumes bucket |
+| generated_resume_pdf_path | text | Nullable key for the approved PDF |
 | is_complete         | boolean     | True when all required fields filled         |
 | first_completed_at  | timestamptz | Set once by the profile update trigger. Matches updated_at on the first complete save. |
 | matching_updated_at | timestamptz | Last matching-relevant profile change |
@@ -304,11 +302,12 @@ Each search inserts an immutable result keyed by (run_id, job_id). Jobs are refr
 
 | Bucket  | Path                         | Contents                  |
 | ------- | ---------------------------- | ------------------------- |
-| resumes | {user_id}/resume.pdf | Current active resume PDF |
+| resumes | {user_id}/resume.pdf | Uploaded original for extraction |
+| resumes | {user_id}/generated-resume.pdf | Latest approved generated PDF |
 
 POST /api/resume accepts a raw PDF up to 5 MB and updates only the object key after upload. GET /api/resume redirects the authenticated owner to a 60-second signed link. Save Profile and the upload can run independently.
 
-Keep the bucket private. On `storage.objects`, grant authenticated users SELECT, INSERT and UPDATE only when `bucket_id = 'resumes' and name = (select auth.uid())::text || '/resume.pdf'`. Check existing rows with USING and new rows with WITH CHECK as applicable. Issue short-lived signed URLs on demand.
+Keep the bucket private. SELECT, INSERT and UPDATE are restricted to the authenticated owner's two exact paths above. Validate both old and new paths on update. Verify with supabase/tests/generated_resume.sql.
 
 ---
 

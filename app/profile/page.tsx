@@ -14,7 +14,7 @@ async function AuthenticatedProfile(): Promise<React.JSX.Element> {
     const db = await createSupabaseServer(true);
     const { data, error } = await db.from("profiles").select("*").eq("id", user.id).single();
     if (error) throw error;
-    profile = { initial: profileDraft(data), hasResume: !!data.resume_pdf_path };
+    profile = { initial: profileDraft(data), hasResume: !!data.resume_pdf_path, hasGenerated: !!data.generated_resume_pdf_path };
   } catch {
     return (
       <main className="mx-auto p-8 text-center">

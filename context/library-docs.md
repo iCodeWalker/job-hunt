@@ -588,17 +588,17 @@ const ResumePDF = ({ profile }: { profile: Profile }) => (
 // Generate buffer
 const buffer = await renderToBuffer(<ResumePDF profile={profile} />)
 
-// Upload directly to Supabase Storage
+// Only after approval and server verification of the preview bytes
 await supabase.storage
   .from('resumes')
-  .upload(`${userId}/resume.pdf`, buffer, {
+  .upload(`${userId}/generated-resume.pdf`, buffer, {
     contentType: 'application/pdf',
     upsert: true
   })
 ```
 
 **Supported CSS properties:**
-Only use these — others are silently ignored:
+Common properties include
 `padding, margin, fontSize, color, fontFamily, flexDirection, alignItems, justifyContent, borderRadius, width, height, fontWeight, textAlign, lineHeight`
 
 **Rules:**
@@ -607,7 +607,7 @@ Only use these — others are silently ignored:
 - Always use `renderToBuffer` — not `renderToStream` or `PDFDownloadLink`
 - PDF generation only in `app/api/resume/` routes
 - Generated buffer uploaded directly to Supabase Storage — never written to disk
-- Save only the private object key to profiles.resume_pdf_path after a successful upload
+- Save the approved generated key to profiles.generated_resume_pdf_path. Reserve profiles.resume_pdf_path for the original.
 
 ---
 

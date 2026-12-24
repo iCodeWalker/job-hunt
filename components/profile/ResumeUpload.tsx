@@ -12,10 +12,11 @@ type Props = {
   onExtract: () => Promise<void>;
   onUpload: () => void;
   notice: string;
+  children?: React.ReactNode;
 };
 
 export function ResumeUpload({
-  owner, initialResume, extracting, locked, onExtract, onUpload, notice,
+  owner, initialResume, extracting, locked, onExtract, onUpload, notice, children,
 }: Props): React.JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -122,7 +123,7 @@ export function ResumeUpload({
           rel="noopener noreferrer"
           className="mt-3 inline-block font-semibold text-accent-dark hover:underline"
         >
-          View Resume
+          View Original Resume
         </a>
       )}
       <p role="status" className="text-text-dark not-empty:mt-3">
@@ -149,28 +150,7 @@ export function ResumeUpload({
           <p role="status" className="text-text-dark not-empty:mt-3">{notice}</p>
         </div>
       )}
-      <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
-        <p className="text-text-secondary">Need a fresh document based on the fields below?</p>
-        <button
-          type="button"
-          onClick={() => setMessage("Resume generation is unavailable in this preview.")}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 font-bold text-accent-foreground shadow-sm hover:bg-accent-dark"
-        >
-          <svg
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 1h10l6 6v14q0 2-2 2H5q-2 0-2-2V3q0-2 2-2ZM14 2v6h6M8 9h2M8 13h9M8 17h9" />
-          </svg>
-          Generate Resume from Profile
-        </button>
-      </div>
+      {children}
     </section>
   );
 }
