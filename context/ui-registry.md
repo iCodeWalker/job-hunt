@@ -377,4 +377,12 @@ Preserve the parent link classes, children and aria-current. Tracking adds no st
 - SearchControls and JobsTable use rounded-xl border border-border bg-surface shadow-sm in a centered 1332px grid with gap-6. JobFilters uses rounded-lg and wraps below md.
 - Search confirmation uses bg-success-lightest border-success-light text-success-dark. JobsIcon supplies decorative inline SVGs.
 - JobsTable keeps five columns from find-jobs.png with horizontal scrolling on narrow screens. MatchScore uses bg-success-alt at 90+, bg-info-medium at 80+ and bg-warning below 80.
-- JobsPagination uses rounded-md controls with bg-accent-muted and text-accent for the current page. Counts and controls are mock UI.
+- JobsPagination uses rounded-md controls with bg-accent-muted and text-accent for the current page. Connected in Feature 11.
+
+## Feature 10 - Live discovery
+
+SearchControls submits a job title and optional location, locks inputs during discovery and shows an inline spinner with a polite status message. Warnings use neutral surface tokens. Results stay visible during searches. JobsTable displays saved jobs by latest score time, original discovery dates, regional salaries, external role links and Jobs by Adzuna attribution. Feature 11 supersedes the initial ordering and disabled controls.
+
+## Feature 11 - Saved job controls
+
+JobFilters uses the existing dropdowns for All Matches, High Match (70+), Low Match (under 70), Match Score, Newest and Oldest. Company or role search waits 300 ms or submits on Enter. Changes return to page one. JobsTable distinguishes empty searches from an empty library. JobsPagination shows the filtered range and total, with Previous, numbered links and Next when multiple pages exist. The active page uses aria-current.

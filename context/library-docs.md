@@ -195,6 +195,8 @@ export async function searchJobs(
 
 ### Response Shape
 
+The following examples illustrate the common response. For live discovery use lib/adzuna.ts. Accept string or safe integer IDs, allow undisclosed companies, format salary per market and map contract_time separately from contract_type. Explicit country names override city detection.
+
 Each Adzuna job result contains:
 
 ```typescript
@@ -249,7 +251,7 @@ const jobRecord = {
 - `source` is always `'search'` for Adzuna jobs — never any other value
 - `salary_is_predicted: "1"` means Adzuna estimated the salary — this is normal
 - Adzuna description is a snippet — GPT-4o scores from it, not a full description
-- Default country to `'us'` — support `gb`, `au`, `ca` as alternatives
+- Default country to `'us'` — support `gb`, `au`, `ca`, `in` as alternatives
 
 ---
 

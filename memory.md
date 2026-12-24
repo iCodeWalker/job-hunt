@@ -46,3 +46,32 @@ This updates the earlier next steps. Leave Features 07 and 08 paused until the o
 ## Open questions
 
 The isolated browser check was inconclusive. Visual fidelity and responsive behavior still need confirmation.
+
+
+# Memory — Feature 10 Adzuna Job Discovery
+
+Last updated: 2026-12-24
+
+## What was built
+
+Feature 10 replaces Feature 09's mock listings with saved jobs. The authenticated app/api/agent/find/route.ts calls agent/adzuna.ts, lib/adzuna.ts and agent/job-scoring.ts. Updated the Find Jobs page, search controls, table, filters, PostHog helper, environment example and context docs. Added tests/discovery.test.mjs. No migration was needed.
+
+## Decisions made
+
+Search up to 10 IT jobs per request. Explicit country names override city detection across US, UK, Canada, Australia and India. Default to US. Batch score against the saved profile with GPT-4o and retry missing or invalid scores individually. Save every successfully scored job. Scores of 70 or higher are strong matches. Preserve original discovery dates, research and per-run scores. Keep successful writes on partial failure and report issues inline. Duplicate submission protection is per server process.
+
+## Problems solved
+
+Live Mumbai results included undisclosed employers and inconsistent ID types. Normalize safe integer IDs to strings and retain unnamed employers. The final Mumbai check accepted all 10 listings.
+
+## Current state
+
+Live Adzuna searches worked in all five markets. Production build, TypeScript and targeted lint passed. 20 automated tests passed and two were skipped. Isolated Edge fixtures at 390 and 1340 pixels showed no page overflow. Synthetic GPT-4o scoring returned HTTP 429 credit_balance_exhausted. Feature 10 is implemented with live verification pending.
+
+## Next session starts with
+
+This supersedes the earlier next steps. Keep Features 07 and 08 paused until the owner resumes them. After required project reading, if OpenAI credits are available, verify authenticated search, scoring, save, reload and rediscovery without duplicate rows. Check original scores and preserved fields. Feature 11 Filter + Sort + Pagination is next. Filters are disabled and mock pagination is hidden.
+
+## Open questions
+
+Signed-in desktop and mobile checks against the design, live PostHog ingestion for job_search_started and job_found, and final legal link destinations remain unconfirmed.
