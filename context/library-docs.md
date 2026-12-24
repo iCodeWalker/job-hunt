@@ -461,7 +461,13 @@ const result = JSON.parse(response.choices[0].message.content!);
 
 ---
 
+## Recharts
+
+Use ResponsiveContainer and ComposedChart in the dashboard client chart. Pass only aggregated counts and labels from the server. Use CSS token variables for grid, text, tooltip, area and bar colors. Keep missing dates at zero. Provide per-chart loading, empty and retry states.
+
 ## PostHog
+
+Dashboard charts use the authenticated Supabase client. They do not use the PostHog Query API or require a personal key.
 
 **Check first:** Check AGENTS.md for an installed PostHog skill. If a PostHog MCP server is configured — use it. The skill/MCP will have the latest client and server patterns.
 

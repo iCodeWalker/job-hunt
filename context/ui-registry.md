@@ -229,10 +229,10 @@ Use border-accent on extracted role cards and text-xs font-bold text-accent-dark
 
 ---
 
-### Dashboard account panel
+### Dashboard overview
 
-File: app/dashboard/page.tsx
-Last updated: 2026-12-23
+Files: app/dashboard/page.tsx and components/dashboard/{DashboardOverview,StatsCard,RecentActivity,AnalyticsCharts}.tsx
+Last updated: 2026-12-24
 
 | Property | Class |
 | --- | --- |
@@ -240,16 +240,25 @@ Last updated: 2026-12-23
 | Border | border border-border |
 | Shadow | shadow-sm |
 | Border radius | rounded-2xl |
-| Heading | text-2xl font-semibold |
-| Body | mt-3 break-words text-sm |
-| Spacing | p-8 text-center |
-| Sign out | mt-6 rounded-lg bg-text-slate px-5 py-3 text-sm font-medium text-surface |
-| Hover state | none |
-| Accent usage | landing-glow on page |
+| Heading | text-base font-semibold |
+| Stat label | text-sm font-medium text-text-secondary |
+| Stat value | text-3xl font-semibold |
+| Trend | rounded-sm bg-success-lightest px-2 py-0.5 text-xs font-medium text-success-darker |
+| Captions and axes | text-xs text-text-muted |
+| Activity entries | border-l-2 border-border pl-6 text-sm font-medium |
+| Section spacing | space-y-6 gap-6 |
+| Plot grid | border-t border-dashed border-border |
+| Sign out | text-sm font-medium text-text-secondary hover:text-accent-dark |
 
 **Pattern notes**
 
-Temporary account view until feature 14.
+Follow dashboard.png for the four metrics, five activity entries and three charts. Use bg-info for research, bg-success for scores and a 3px text-accent curve fading from 20% opacity for jobs. Keep the shared Navbar. Show the profile reminder only for incomplete profiles. Keep sign-out below the charts.
+
+Feature 15 uses live counts and averages. Show an em dash for an unavailable average. Hide comparisons without a baseline. Show job growth as a percentage and match changes in percentage points. Positive badges use the success style above. Flat or negative badges use bg-surface-muted text-text-secondary. Replace failed statistics with an inline alert and retry link.
+
+Feature 16 shows up to five Recent Activity entries, newest first. Use bg-info ring-info-light for completed searches and bg-success-alt ring-success-light for company research. Wrap long labels with wrap-anywhere. Show relative timestamps in text-xs text-text-muted. Keep available rows visible alongside an inline retry link when a query fails. Show the empty state only after both queries succeed.
+
+Feature 17 uses ChartCard for the shared rounded-2xl border border-border bg-surface p-4 shadow-sm shell. Use text-base font-semibold for titles. ChartSkeleton uses rounded-lg bg-surface-muted motion-safe:animate-pulse. Empty and error copy use text-center text-sm text-text-secondary. Retry uses font-medium text-accent-dark hover:underline. AnalyticsCharts renders a responsive Recharts plot with dashed grid lines, 12px muted ticks and a surface tooltip with the full date or score range.
 
 ### Homepage
 

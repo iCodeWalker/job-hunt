@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 import { discover } from "@/agent/adzuna";
 import { createSupabaseServer } from "@/lib/supabase-server";
 
@@ -30,6 +31,7 @@ export async function POST(request: Request): Promise<Response> {
       if (!profile.skills.length && !profile.current_title && !profile.job_titles_seeking.length)
         return failure("Save skills or a job title in your profile before searching.", 422);
       const result = await discover(db, user.id, search.data.jobTitle, search.data.location, profile);
+      if (result.saved) revalidateTag("analytics:" + user.id, { expire: 0 });
       return Response.json(result, { status: result.success ? 200 : 502 });
     } finally {
       pending.delete(user.id);

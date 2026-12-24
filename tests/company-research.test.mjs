@@ -88,7 +88,7 @@ test("route protects ownership, caches, confirms signed downgrades and tracks on
   };
   process.env.RESUME_PREVIEW_SECRET = "fixture-only";
   const mocks = {
-    "next/cache": "export function revalidatePath() {}",
+    "next/cache": "export function revalidatePath() {} export function revalidateTag(tag) { globalThis.researchTag = tag; }",
     "@/lib/supabase-server": "export const {createSupabaseServer}=globalThis.researchFixtures",
     "@/lib/posthog-server": "export const {captureServerEvent}=globalThis.researchFixtures",
     "@/agent/research": "export const {research}=globalThis.researchFixtures",
@@ -121,5 +121,6 @@ test("route protects ownership, caches, confirms signed downgrades and tracks on
   assert.equal(calls, 3);
   assert.equal(saved.researchQuality, "limited");
   assert.equal(events.length, 2);
+  assert.equal(globalThis.researchTag, "analytics:" + owner);
   assert.deepEqual(events[1], { event: "company_researched", distinctId: owner, properties: { jobId: id, company: "Example" } });
 });

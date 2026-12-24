@@ -8,13 +8,13 @@ Update this file after every completed feature. Any AI agent reading this should
 
 The shared header highlights the active section with purple text and a rounded underline. Job details keep Find Jobs active.
 
-**Phase:** Company Research
+**Phase:** Dashboard
 
 **Completed through Feature 07.** The project owner confirmed 06 Profile Save Logic and 07 AI Profile Extraction from Resume are complete on 2026-12-24.
 
-**Current:** Feature 13 implemented. Features 07 and 08 remain paused.
+**Current:** Feature 17 implemented. Dashboard stats, activity and charts read from Supabase. Features 07 and 08 remain paused.
 
-**Next:** Verify authenticated discovery, persistence, rediscovery and PostHog ingestion after OpenAI credits are available. Feature 14 Dashboard Page is next.
+**Next:** Verify signed-in dashboard data and cache invalidation. Verify discovery, research, persistence, rediscovery and PostHog ingestion after OpenAI credits are available.
 
 ---
 
@@ -47,10 +47,10 @@ The shared header highlights the active section with purple text and a rounded u
 
 ### Phase 5 — Dashboard
 
-- [ ] 14 Dashboard Page — Full UI
-- [ ] 15 Stats Bar — Real Data
-- [ ] 16 Recent Activity — Real Data
-- [ ] 17 Analytics Charts — PostHog Data
+- [x] 14 Dashboard Page — Full UI
+- [x] 15 Stats Bar — Real Data
+- [x] 16 Recent Activity — Real Data
+- [x] 17 Analytics Charts — Supabase Data
 
 ---
 
@@ -107,3 +107,27 @@ Production build and targeted lint passed. 27 tests passed and two were skipped.
 Implemented synchronous, owner-scoped research, manual refresh, limited evidence fallback and signed downgrade confirmation. The existing jobs.company_research column stores the dossier and metadata. No migration required. Duplicate request protection is per server process. Confirm deployment runtime permits the full request.
 
 Production build, targeted lint and 32 automated tests passed. Two live resume tests skipped. Isolated Edge fixtures at 390px and 1340px showed no horizontal overflow. Synthetic GPT-4o returned HTTP 429 credit_balance_exhausted. Verify live Browserbase extraction, authenticated generation, reload, refresh and PostHog delivery after credits are available.
+
+## Feature 14 - Dashboard Page (2026-12-24)
+
+Replaced the temporary account panel with four mock stats, five activity entries and three charts. Followed dashboard.png for Jobs This Week and Company Research Activity. Retained sign-out, the shared navbar and authenticated access. The profile reminder reads the signed-in user's is_complete flag.
+
+Production build, targeted lint and 32 tests passed. Two live resume tests skipped. Isolated Edge checks showed no horizontal overflow at 320, 390, 1024 and 1440px. Signed-in banner and sign-out still need live verification.
+
+## Feature 15 - Stats Bar (2026-12-24)
+
+The authenticated dashboard loads owner-scoped job scores and discovery dates in pages and counts jobs with non-null research through a separate exact count. The average excludes missing scores. Jobs This Week includes the rolling seven days through the request time. Trends compare against older jobs using their latest saved scores, without historical score snapshots. No migration required.
+
+36 tests passed and two live resume tests skipped. Dashboard tests use mocked Supabase transport. Live signed-in counts still need verification.
+
+## Feature 16 - Recent Activity (2026-12-24)
+
+The dashboard loads the five newest completed searches and five latest saved research timestamps for the signed-in owner, then displays the newest five across both sources. Use agent_runs.completed_at and jobs.company_research.researchedAt. A refresh replaces the prior research entry for that job. No migration needed.
+
+Production build passed. 39 tests passed and two live resume tests skipped. Activity tests use mocked Supabase transport. Signed-in verification remains pending.
+
+## Feature 17 - Analytics Charts (2026-12-24)
+
+Recharts uses aggregated owner-scoped Supabase jobs without a PostHog personal key. Discovery and score distribution use 30 local calendar dates including today. Research uses each job's latest saved research timestamp over seven dates. Repeated searches do not create extra counts. Scores under 50 are excluded only from the distribution. Browser timezone sync defaults to UTC. Cache successful results by user, timezone, date, chart and five-minute window. Invalidate the owner's tag after saved discoveries or research.
+
+Production build, targeted lint and 43 tests passed. Two live resume tests skipped. Edge rendered synthetic plots at 390px and 840px with no horizontal overflow. Query tests use mocked Supabase transport. Verify the complete dashboard with a signed-in account.

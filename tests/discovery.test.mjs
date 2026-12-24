@@ -5,6 +5,7 @@ import { resolveLocation, searchJobs } from "../lib/adzuna.ts";
 
 registerHooks({
   resolve(name, ctx, next) {
+    if (name === "next/cache") return next("data:text/javascript,export function revalidateTag(tag) { globalThis.discoveryTag = tag; }");
     if (name === "@/lib/supabase-server") return next("data:text/javascript,export const createSupabaseServer=async()=>globalThis.db");
     if (name === "@/lib/posthog-server") return next("data:text/javascript,export const captureServerEvent=async e=>globalThis.events.push(e.event)");
     if (name.startsWith("@/")) return next(new URL("../" + name.slice(2) + ".ts", import.meta.url).href);
@@ -82,6 +83,7 @@ test("batch scoring retries invalid scores once and preserves partial history", 
   const result = await (await submit()).json();
   assert.deepEqual(calls, [3,1,1]);
   assert.equal(result.saved, 2);
+  assert.equal(globalThis.discoveryTag, "analytics:me");
   assert.equal(result.strong, 1);
   assert.equal(result.warning, true);
   assert.equal(rows.agent_runs[0].jobs_found, 3);

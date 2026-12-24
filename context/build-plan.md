@@ -428,15 +428,15 @@ Wire recent activity list to real Supabase DB data for current user.
 
 ---
 
-### 17 Analytics Charts — PostHog Data
+### 17 Analytics Charts — Supabase Data
 
-Wire three dashboard charts to real PostHog event data for current user.
+Read the current user's saved jobs from Supabase. PostHog remains for event capture only.
 
 **Logic:**
 
-- Jobs Found Over Time — query PostHog for job_found events where distinctId = current userId, last 30 days, group by day
-- Match Score Distribution — query PostHog for job_found events, extract matchScore property, group into ranges: 50-60, 60-70, 70-80, 80-90, 90-100
-- Company Research Activity — query PostHog for company_researched events where distinctId = current userId, last 7 days, group by day
+- Jobs Found Over Time — group found_at by local day for the last 30 days.
+- Match Score Distribution — group current match_score for those jobs into five ten-point ranges starting at 50. Include 100 in the final range.
+- Company Research Activity — group each job's latest company_research.researchedAt by local day for the last seven days.
 - All three charts rendered with recharts
 - Empty state shown for each chart when no data exists yet
 

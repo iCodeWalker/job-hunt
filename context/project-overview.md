@@ -4,7 +4,7 @@
 
 JobPilot is a full stack AI-powered job hunting assistant. The user sets up their profile once, uploads their resume, and the agent automatically discovers relevant jobs from Adzuna — scoring each one against the user's profile using GPT-4o. For jobs they're interested in, the agent researches the company across their public web pages and builds a structured dossier — company overview, tech stack, culture, why the role exists, and interview prep. The user reviews everything and applies with one click.
 
-The entire process is tracked on a dashboard with PostHog-powered analytics and a recent activity feed.
+The dashboard shows analytics and recent activity from Supabase. PostHog tracks product events separately.
 
 ---
 
@@ -119,7 +119,7 @@ Full width layout on all pages. No sidebar.
 
 - Stats bar — 4 cards: Total Jobs Found, Avg. Match Rate, Companies Researched, Jobs This Week
 - Recent activity — list of last 5-10 user actions pulled from DB
-- Analytics section (PostHog powered):
+- Analytics section (Supabase saved jobs):
   - Jobs found over time — line chart
   - Match score distribution — bar chart
   - Company research activity — bar chart
@@ -174,7 +174,7 @@ Full width layout on all pages. No sidebar.
 - Find Jobs page with search controls, filter, sort dropdown, pagination
 - Dashboard with stats bar, recent activity, analytics charts
 - PostHog event tracking throughout
-- PostHog analytics charts on dashboard
+- Supabase analytics charts on dashboard
 - Incomplete profile banner on dashboard
 - "Jobs by Adzuna" credit on all job listings
 

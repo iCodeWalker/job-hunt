@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { research } from "@/agent/research";
 import { dossier, requiresConfirmation, savedResearch, type Dossier } from "@/lib/company-research";
@@ -64,6 +64,7 @@ export async function POST(request: Request): Promise<Response> {
       if (result.error) return fail("Could not save research. Try again.", 502);
       if (!result.data) return fail("Research changed in another tab. Reload the page.", 409);
       revalidatePath("/find-jobs/" + jobId);
+      revalidateTag("analytics:" + user.id, { expire: 0 });
       await captureServerEvent({
         event: "company_researched", distinctId: user.id, properties: { jobId, company: job.company },
       });

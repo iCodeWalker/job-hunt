@@ -240,8 +240,7 @@ All PostHog events must use these exact event names. Never invent new event name
 
 Use header, hero, closing or footer for placement. Use route paths without query strings for page and destination. Reserve job and profile completion events for the corresponding features.
 
-`job_found` powers the Jobs Found Over Time and Match Score Distribution dashboard charts.
-`company_researched` powers the Company Research Activity dashboard chart.
+Keep PostHog event capture independent of the dashboard. Read chart data from owner-scoped Supabase jobs and invalidate the user's analytics cache after successful writes.
 Always fire these with correct properties.
 
 ---
