@@ -370,3 +370,11 @@ File: components/analytics/TrackedLink.tsx
 Last updated: 2026-12-23
 
 Preserve the parent link classes, children and aria-current. Tracking adds no styling or wrapper elements. Used by Navbar, Footer and CallToAction.
+
+## Feature 09 - Find Jobs
+
+- /find-jobs uses the existing shared Navbar without route-specific styling.
+- SearchControls and JobsTable use rounded-xl border border-border bg-surface shadow-sm in a centered 1332px grid with gap-6. JobFilters uses rounded-lg and wraps below md.
+- Search confirmation uses bg-success-lightest border-success-light text-success-dark. JobsIcon supplies decorative inline SVGs.
+- JobsTable keeps five columns from find-jobs.png with horizontal scrolling on narrow screens. MatchScore uses bg-success-alt at 90+, bg-info-medium at 80+ and bg-warning below 80.
+- JobsPagination uses rounded-md controls with bg-accent-muted and text-accent for the current page. Counts and controls are mock UI.

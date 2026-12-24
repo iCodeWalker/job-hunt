@@ -17,3 +17,32 @@ After the required project reading, verify Feature 08 live generation and authen
 ## Verification and open questions
 
 The December 23 live extraction test hit an API credit limit. See context/progress-tracker.md for the test history. Live PostHog ingestion and final legal link destinations remain unconfirmed.
+
+
+# Memory — Feature 09 Find Jobs
+
+Last updated: 2026-12-24 13:12 +05:30
+
+## What was built
+
+Feature 09 is complete as a mock UI. Added app/find-jobs/page.tsx and SearchControls, JobFilters, JobsTable, JobsPagination and JobsIcon in components/find-jobs/. Updated context/progress-tracker.md and context/ui-registry.md.
+
+## Decisions made
+
+Keep the existing shared header consistent across pages, even when a reference image shows different branding. Follow context/designs/find-jobs.png for the five table columns and six example rows. The image omits the Source column listed in the build plan.
+
+## Problems solved
+
+Removed the route-specific header and verified that components/layout/Navbar.tsx matches HEAD.
+
+## Current state
+
+TypeScript and targeted lint passed. Search, filtering, sorting, saved matches and pagination are illustrative only. Features 07 and 08 were untouched. The profile notes above remain available for later verification.
+
+## Next session starts with
+
+This updates the earlier next steps. Leave Features 07 and 08 paused until the owner resumes them. For Find Jobs, check the signed-in /find-jobs layout on desktop and mobile against the reference, keeping the shared header. Feature 10 Adzuna Job Discovery is next in the build plan.
+
+## Open questions
+
+The isolated browser check was inconclusive. Visual fidelity and responsive behavior still need confirmation.

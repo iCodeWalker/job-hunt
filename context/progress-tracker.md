@@ -12,7 +12,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Current:** Feature 08 is implemented. Live GPT-4o verification returned HTTP 429.
 
-**Next:** Verify live generation and the authenticated save and download flow with a synthetic profile. Then start 09 Find Jobs Page - Full UI.
+**Next:** Verify live generation and the authenticated save and download flow with a synthetic profile. Feature 09 is complete with mock data. Feature 10 will connect discovery.
 
 ---
 
@@ -34,7 +34,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 3 — Find Jobs Page
 
-- [ ] 09 Find Jobs Page — Full UI
+- [x] 09 Find Jobs Page — Full UI
 - [ ] 10 Adzuna Job Discovery
 - [ ] 11 Filter + Sort + Pagination
 
@@ -80,4 +80,4 @@ Live PostHog ingestion remains unverified.
 
 The login page uses a rounded split card with a pastel introduction and matching outlined provider buttons. Verified both buttons and no horizontal overflow at 320, 390, 1280 and 1686 px.
 
-The root layout renders one shared Navbar across all pages. Visitors see Get Started linking to /login. Signed-in users see Open dashboard linking to /dashboard. Session checks run after await io() inside Suspense. The temporary dashboard supports sign-out until feature 14. Successful sign-ins and signed-in visits to /login go to /profile. Profile uses the reference design. Sign out from Dashboard. Find Jobs remains a future page. Footer legal links use /privacy-policy and /terms.
+The root layout renders one shared Navbar across all pages. Visitors see Get Started linking to /login. Signed-in users see Open dashboard linking to /dashboard. Session checks run after await io() inside Suspense. The temporary dashboard supports sign-out until feature 14. Successful sign-ins and signed-in visits to /login go to /profile. Profile uses the reference design. Sign out from Dashboard. Find Jobs uses the shared Navbar and six mock results from the reference image. Footer legal links use /privacy-policy and /terms.
