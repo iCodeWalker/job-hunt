@@ -2,7 +2,7 @@ import { PostHog } from "posthog-node";
 
 type ServerEvent = {
   distinctId: string;
-  event: "job_found" | "job_search_started" | "user_signed_in" | "user_signed_out" | "sign_out_failed" | "profile_completed";
+  event: "company_researched" | "job_found" | "job_search_started" | "user_signed_in" | "user_signed_out" | "sign_out_failed" | "profile_completed";
   properties?: Record<string, unknown>;
 };
 

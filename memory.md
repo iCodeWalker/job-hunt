@@ -135,3 +135,31 @@ This supersedes the earlier next steps. The review reported six findings and mad
 - Important: context/ui-rules.md still prohibits the approved underline. Mobile salary and location can truncate with only a hover tooltip. Research copy invites clicking a disabled button. lib/adzuna.ts defaults unknown employment types to full-time.
 - Minor: JobsIcon and savedJobs lack explicit return types.
 - Earlier signed-in discovery, rediscovery, pagination with more than 20 jobs and PostHog ingestion checks remain pending. The last live GPT-4o test exhausted available credits.
+
+# Memory — Feature 13 Company Research Agent
+
+Last updated: 2026-12-24 15:00 +05:30
+
+## What was built
+
+Enabled CompanyResearch on Job Details. Added app/api/agent/research/route.ts, agent/research.ts, agent/research-synthesis.ts, the browser and domain helpers, dossier validation and two test suites. Updated PostHog tracking, dependencies, environment example and context docs. No migration needed.
+
+## Decisions made
+
+The owner chose synchronous requests, inline loading and manual refresh. Use one Browserbase session for the homepage and up to three internal pages. A verified homepage plus one useful internal page qualifies as full research. Otherwise label it limited. Preserve the saved dossier on failure and require confirmation before replacing full research with limited research. Keep appending memory entries.
+
+## Problems solved
+
+Check employer identity to avoid researching recruitment platforms. Signed previews allow approval without repeating a paid run. Check the saved timestamp before writing to prevent stale updates.
+
+## Current state
+
+Production build, TypeScript and targeted lint passed. 32 tests passed and two live resume tests were skipped. Isolated Edge fixtures fit at 390px and 1340px. Synthetic GPT-4o synthesis returned HTTP 429 credit_balance_exhausted. Live research remains unverified.
+
+## Next session starts with
+
+This supersedes earlier next steps. After required project reading, if credits are available, verify signed-in Browserbase research, GPT-4o synthesis, save, reload, refresh and company_researched delivery. Feature 14 Dashboard Page is next. Keep Features 07 and 08 paused until the owner resumes them.
+
+## Open questions
+
+Check deployment request limits for synchronous research. Duplicate request protection is per server process. Earlier discovery and pagination checks and unrelated Feature 12 findings remain open. The disabled research button finding was resolved.

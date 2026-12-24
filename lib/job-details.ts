@@ -3,13 +3,13 @@ import type { createSupabaseServer } from "./supabase-server";
 
 type Db = Awaited<ReturnType<typeof createSupabaseServer>>;
 export type JobDetails = Pick<Database["public"]["Tables"]["jobs"]["Row"],
-  "title" | "company" | "salary" | "location" | "job_type" | "found_at" | "match_score" |
+  "id" | "company_research" | "title" | "company" | "salary" | "location" | "job_type" | "found_at" | "match_score" |
   "match_reason" | "matched_skills" | "missing_skills" | "about_role" | "source_url" | "external_apply_url">;
 
 export async function loadJob(db: Db, owner: string, id: string): Promise<{ data: JobDetails | null; error: boolean }> {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) return { data: null, error: false };
   const { data, error } = await db.from("jobs")
-    .select("title,company,salary,location,job_type,found_at,match_score,match_reason,matched_skills,missing_skills,about_role,source_url,external_apply_url")
+    .select("id,company_research,title,company,salary,location,job_type,found_at,match_score,match_reason,matched_skills,missing_skills,about_role,source_url,external_apply_url")
     .eq("user_id", owner).eq("id", id).maybeSingle();
   return { data, error: Boolean(error) };
 }

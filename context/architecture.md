@@ -330,13 +330,7 @@ Use the [Supabase client examples](library-docs.md#supabase). Create a browser c
 
 ## Browserbase Session Pattern
 
-```typescript
-// Company research session — single session, sequential page visits
-const session = await bb.sessions.create({
-  projectId: process.env.BROWSERBASE_PROJECT_ID!,
-  timeout: 120, // 2 minute session — visits 3-4 pages max
-});
-```
+Stagehand creates one non-persistent session using sessionParams() from lib/browserbase.ts. The session has a 120 second limit. Extract pages sequentially and close in finally before synthesis.
 
 ---
 
@@ -365,42 +359,11 @@ const data = await response.json();
 
 ## Company Research Pattern
 
-```typescript
-// Single session — visits company homepage and sub pages sequentially
-const stagehand = new Stagehand({
-  env: "BROWSERBASE",
-  apiKey: process.env.BROWSERBASE_API_KEY!,
-  projectId: process.env.BROWSERBASE_PROJECT_ID!,
-  browserbaseSessionID: session.id,
-  modelName: "gpt-4o",
-  modelClientOptions: { apiKey: process.env.OPENAI_API_KEY! },
-});
+POST /api/agent/research authenticates the owner and reads the saved job and profile. The synchronous handler reuses existing research unless refresh is explicit. A per-process guard allows one active request per user.
 
-await stagehand.init();
-const page = stagehand.page;
+Resolve the employer from an Adzuna redirect or a candidate domain. Only contact supported Adzuna hosts from the application server. Check employer identity on the homepage before accepting website evidence. Visit at most three distinct internal links. Only pass job and profile data to synthesis.
 
-// Clean company name and construct homepage URL
-const cleanName = companyName
-  .replace(/\s*(Inc\.?|LLC|Ltd\.?|Corp\.?|Co\.?).*$/i, "")
-  .trim()
-  .toLowerCase()
-  .replace(/\s+/g, "");
-
-const homepageUrl = `https://www.${cleanName}.com`;
-
-// Navigate and extract — graceful fallback if page not found
-try {
-  await page.goto(homepageUrl);
-  await page.waitForLoadState("networkidle");
-  const content = await stagehand.extract({ instruction: "..." });
-} catch (error) {
-  // Log and continue — GPT-4o will synthesize from what was found
-  await logAgentError(jobId, error);
-}
-
-// Always close session when done
-await stagehand.close();
-```
+Save nine fields plus researchedAt and researchQuality to jobs.company_research. Compare the original timestamp at write time to prevent stale writes. Replacing full research with limited research requires confirmation of a signed preview tied to owner, job and prior version. Revalidate the detail path and emit company_researched after saving.
 
 ---
 
@@ -414,7 +377,7 @@ Rules the AI agent must never violate:
 - All Supabase server-side writes use `createSupabaseServer()` — never the browser client.
 - No hardcoded hex values or raw Tailwind color classes in components — use CSS variables from ui-tokens.md.
 - Every Stagehand action is wrapped in try/catch. Failures are logged to agent_logs, never thrown to crash the run.
-- Company research always returns a dossier — even if browser research fails, GPT-4o synthesizes from company name and job description alone. Never return empty.
+- If browsing fails, synthesize from the saved posting and profile. If synthesis or validation fails, preserve existing research and offer a retry.
 - Browserbase sessions are always closed with stagehand.close() when done — never leave sessions open.
 - Scope Supabase queries by profiles.id or user_id on the other tables. Enforce ownership with RLS.
 - Adzuna API always includes category=it-jobs — never search without this filter.

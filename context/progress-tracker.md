@@ -8,13 +8,13 @@ Update this file after every completed feature. Any AI agent reading this should
 
 The shared header highlights the active section with purple text and a rounded underline. Job details keep Find Jobs active.
 
-**Phase:** Job Details Page
+**Phase:** Company Research
 
 **Completed through Feature 07.** The project owner confirmed 06 Profile Save Logic and 07 AI Profile Extraction from Resume are complete on 2026-12-24.
 
-**Current:** Feature 12 implemented. Features 07 and 08 remain paused.
+**Current:** Feature 13 implemented. Features 07 and 08 remain paused.
 
-**Next:** Verify authenticated discovery, persistence, rediscovery and PostHog ingestion after OpenAI credits are available. Feature 13 Company Research Agent is next.
+**Next:** Verify authenticated discovery, persistence, rediscovery and PostHog ingestion after OpenAI credits are available. Feature 14 Dashboard Page is next.
 
 ---
 
@@ -43,7 +43,7 @@ The shared header highlights the active section with purple text and a rounded u
 ### Phase 4 — Job Details Page
 
 - [x] 12 Job Details Page — Full UI
-- [ ] 13 Company Research Agent
+- [x] 13 Company Research Agent - live verification pending
 
 ### Phase 5 — Dashboard
 
@@ -101,3 +101,9 @@ Production build and query tests passed. Edge fixtures at 390 and 1340 pixels ve
 Job titles open /find-jobs/[id]. Back to Jobs preserves list state. Read the signed-in owner's listing and match data, with a not-found response for missing or inaccessible jobs. External posting and application links open supported Adzuna URLs in new tabs. The research card is a disabled empty state until Feature 13. Shared navigation uses Suspense for dynamic routes.
 
 Production build and targeted lint passed. 27 tests passed and two were skipped. Isolated Edge fixtures with Inter matched the reference card dimensions at 1418px and showed no page overflow with long content at 390px. Signed-in database verification remains pending.
+
+## Feature 13 - Company Research Agent (2026-12-24)
+
+Implemented synchronous, owner-scoped research, manual refresh, limited evidence fallback and signed downgrade confirmation. The existing jobs.company_research column stores the dossier and metadata. No migration required. Duplicate request protection is per server process. Confirm deployment runtime permits the full request.
+
+Production build, targeted lint and 32 automated tests passed. Two live resume tests skipped. Isolated Edge fixtures at 390px and 1340px showed no horizontal overflow. Synthetic GPT-4o returned HTTP 429 credit_balance_exhausted. Verify live Browserbase extraction, authenticated generation, reload, refresh and PostHog delivery after credits are available.

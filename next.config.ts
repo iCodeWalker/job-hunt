@@ -5,7 +5,7 @@ const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://
 const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["pdf-parse", "@react-pdf/renderer"],
+  serverExternalPackages: ["pdf-parse", "@react-pdf/renderer", "@browserbasehq/stagehand"],
   outputFileTracingIncludes: { "/api/resume/generate": ["./node_modules/@fontsource/inter/files/inter-*-400-normal.woff", "./node_modules/@fontsource/inter/files/inter-*-700-normal.woff"] },
   async rewrites() {
     return [

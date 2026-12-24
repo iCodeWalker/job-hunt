@@ -392,4 +392,37 @@ JobFilters uses the existing dropdowns for All Matches, High Match (70+), Low Ma
 - JobInfo keeps the shared Navbar. Use max-w-[844px] with sm:px-6 for a 796px content column, gap-6 between sections and gap-4 inside JobMatch.
 - Major cards use rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6. Facts use four equal columns at md and two below it, with rounded-lg icon tiles.
 - Match labels use text-xs font-semibold tracking-wide text-text-secondary uppercase. Skills use rounded-full px-3 py-1 with bg-success-lightest text-success-dark or bg-accent-muted text-accent for gaps, following job-details.png.
-- CompanyResearch uses a divided header and centered py-12 empty state. The full-width application link uses rounded-lg bg-accent py-3 text-accent-foreground.
+- CompanyResearch follows the research card entry below. The full-width application link uses rounded-lg bg-accent py-3 text-accent-foreground.
+
+## Feature 13 - Company research
+
+### CompanyResearch
+
+File: components/job-details/CompanyResearch.tsx
+Last updated: 2026-12-24
+
+| Property | Class |
+| --- | --- |
+| Card | rounded-xl border border-border bg-surface shadow-sm |
+| Header | gap-3 border-b border-border p-4 |
+| Title | gap-2.5 text-base font-semibold |
+| Title icon | rounded-lg bg-accent-muted text-accent |
+| Research date | mt-1 text-xs font-normal text-text-secondary |
+| Primary action | gap-2 rounded-lg bg-accent px-4 py-2 text-accent-foreground |
+| Action states | enabled:cursor-pointer enabled:hover:bg-accent-dark disabled:opacity-60 |
+| Content | space-y-4 p-4 |
+| Empty state | py-6 text-center |
+| Empty state icon | mb-3 rounded-xl bg-surface-secondary text-text-muted |
+| Loading message | text-center text-sm font-normal wrap-anywhere text-text-secondary |
+| Error | text-sm text-error |
+| Limited research notice | rounded-lg bg-surface-muted p-3 |
+| Replacement preview | space-y-3 rounded-lg bg-surface-muted p-4 text-sm |
+| Briefing | space-y-5 text-sm leading-6 font-normal wrap-anywhere text-text-dark |
+| Section heading | mb-1 font-semibold text-text-primary |
+| Bullet lists | list-disc space-y-1 pl-5 |
+| Your Edge | rounded-lg bg-accent-muted p-4 |
+| Technology tags | rounded-full bg-accent-muted px-3 py-1 text-xs text-accent-dark |
+| Sources | border-t border-border pt-3 text-xs text-text-secondary |
+| Source links | mt-1 text-accent-dark underline |
+
+Keep the saved briefing visible during refresh. Use inline status, a motion-safe spinner and a retry action on failure. Show a collapsible preview before replacing full research with limited research. Wrap long links and avoid horizontal scrolling.

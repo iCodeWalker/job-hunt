@@ -3,6 +3,7 @@ import { JobsIcon } from "@/components/find-jobs/JobsIcon";
 import { dateFound, postingUrl, type JobDetails } from "@/lib/job-details";
 import { JobMatch } from "./JobMatch";
 import { CompanyResearch } from "./CompanyResearch";
+import { savedResearch } from "@/lib/company-research";
 
 function Facts({ job, now }: { job: JobDetails; now: number }): React.JSX.Element {
   const kind = job.job_type === "fulltime" ? "Full-time" : job.job_type === "parttime" ? "Part-time" : job.job_type;
@@ -29,7 +30,7 @@ function Facts({ job, now }: { job: JobDetails; now: number }): React.JSX.Elemen
   );
 }
 
-export function JobInfo({ job, back, now }: { job: JobDetails; back: string; now: number }): React.JSX.Element {
+export function JobInfo({ job, owner, back, now }: { job: JobDetails; owner: string; back: string; now: number }): React.JSX.Element {
   const post = postingUrl(job.source_url);
   const apply = postingUrl(job.external_apply_url) ?? post;
   const strong = (job.match_score ?? 0) >= 70;
@@ -69,7 +70,7 @@ export function JobInfo({ job, back, now }: { job: JobDetails; back: string; now
         </h2>
         <p className="mt-5 leading-relaxed whitespace-pre-line">{job.about_role || "No description provided."}</p>
       </section>
-      <CompanyResearch company={job.company} />
+      <CompanyResearch key={owner + job.id} company={job.company} owner={owner} jobId={job.id} initial={savedResearch(job.company_research)} />
       <a href={apply} aria-disabled={!apply} target="_blank" rel="noopener noreferrer"
         className="rounded-lg bg-accent px-4 py-3 text-center text-accent-foreground hover:bg-accent-dark aria-disabled:opacity-50">
         {apply ? "Apply Now at " + job.company : "Application link unavailable"}

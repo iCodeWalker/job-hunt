@@ -27,5 +27,5 @@ async function Details({ params, searchParams }: Props): Promise<React.JSX.Eleme
     </main>
   );
   if (!data) notFound();
-  return <JobInfo job={data} back={back} now={requestTime()} />;
+  return <JobInfo job={data} owner={user.id} back={back} now={requestTime()} />;
 }
