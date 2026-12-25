@@ -5,7 +5,7 @@ import { createSupabaseServer } from "@/lib/supabase-server";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { logServerEvent } from "@/lib/posthog-logger";
 
-export async function signOut(page: "/profile" | "/dashboard") {
+export async function signOut(page: "/profile" | "/dashboard" | "header") {
   const client = await createSupabaseServer();
   const { data } = await client.auth.getUser();
   const { error } = await client.auth.signOut({ scope: "local" });
@@ -14,7 +14,7 @@ export async function signOut(page: "/profile" | "/dashboard") {
     await captureServerEvent({
       distinctId: data.user.id,
       event: error ? "sign_out_failed" : "user_signed_out",
-      properties: { page: fallback },
+      properties: page === "header" ? { placement: "header" } : { page: fallback },
     });
   }
   if (error) {

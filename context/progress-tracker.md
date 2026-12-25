@@ -133,3 +133,6 @@ Recharts uses aggregated owner-scoped Supabase jobs without a PostHog personal k
 Production build, targeted lint and 43 tests passed. Two live resume tests skipped. Edge rendered synthetic plots at 390px and 840px with no horizontal overflow. Query tests use mocked Supabase transport. Verify the complete dashboard with a signed-in account.
 
 2026-12-25 - ProfileProgress changes heading and palette at 25%, 50%, 75% and 100%. The ring, icon, border and badge backgrounds share the status color.
+2026-12-25 - Shared header shows Get Started for visitors and a photo or initial with Log out for authenticated users. Landing page content and the dashboard sign-out remain available.
+
+2026-12-25 - The signed-out header reuses the hero Get Started link and arrow.

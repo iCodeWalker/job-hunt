@@ -285,7 +285,7 @@ Last updated: 2026-12-23
 
 **Pattern notes**
 
-Render once in app/layout.tsx. The current section uses aria-current="page", accent-dark text and a rounded 3px accent underline. Keep the links text-only and place homepage calls to action in the page content.
+Render once in app/layout.tsx. The current section uses aria-current="page", accent-dark text and a rounded 3px accent underline. Keep the account control aligned right. Below md, center the navigation on a second row.
 
 ### Hero
 
@@ -434,3 +434,15 @@ Last updated: 2026-12-24
 | Source links | mt-1 text-accent-dark underline |
 
 Keep the saved briefing visible during refresh. Use inline status, a motion-safe spinner and a retry action on failure. Show a collapsible preview before replacing full research with limited research. Wrap long links and avoid horizontal scrolling.
+
+### HeaderAccount and AccountMenu
+
+Files in components/layout, updated 2026-12-25.
+
+| Property | Class |
+| --- | --- |
+| Get Started | Shared CallToAction primary link with hero gradient and arrow. Header omits the secondary link. |
+| Avatar | size-10 rounded-full bg-accent-light text-accent-dark ring-1 ring-border-light |
+| Dropdown | absolute right-0 top-full z-50 mt-2 w-36 rounded-xl border border-border-light bg-surface p-1 shadow-sm |
+
+Use the provider photo with object-cover or an initial. The account disclosure contains Log out and closes on Escape or outside click.
