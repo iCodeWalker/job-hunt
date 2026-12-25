@@ -131,3 +131,5 @@ Production build passed. 39 tests passed and two live resume tests skipped. Acti
 Recharts uses aggregated owner-scoped Supabase jobs without a PostHog personal key. Discovery and score distribution use 30 local calendar dates including today. Research uses each job's latest saved research timestamp over seven dates. Repeated searches do not create extra counts. Scores under 50 are excluded only from the distribution. Browser timezone sync defaults to UTC. Cache successful results by user, timezone, date, chart and five-minute window. Invalidate the owner's tag after saved discoveries or research.
 
 Production build, targeted lint and 43 tests passed. Two live resume tests skipped. Edge rendered synthetic plots at 390px and 840px with no horizontal overflow. Query tests use mocked Supabase transport. Verify the complete dashboard with a signed-in account.
+
+2026-12-25 - ProfileProgress changes heading and palette at 25%, 50%, 75% and 100%. The ring, icon, border and badge backgrounds share the status color.

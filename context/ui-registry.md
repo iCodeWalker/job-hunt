@@ -91,16 +91,15 @@ Place the Resume card directly below ProfileProgress. Save Profile disables the 
 ### ProfileProgress
 
 File: components/profile/ProfileProgress.tsx
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 | Property | Class |
 | --- | --- |
 | Card | bg-surface rounded-xl border p-5 gap-5 shadow-sm |
-| Incomplete | border-error/20 text-error |
-| Complete | border-success-light text-success-dark |
+| Progress | border-current/20 with text-error below 25%, text-warning from 25%, text-info-medium from 50%, text-success from 75%, text-success-dark at 100% |
 | Heading | text-xl font-bold text-text-primary |
 | Description | mt-2 leading-relaxed text-text-dark |
-| Badge | rounded-sm bg-error/5 px-2 py-1 text-xs font-semibold tracking-wider uppercase |
+| Badge | rounded-sm bg-current/10 with text-text-primary label, px-2 py-1 text-xs font-semibold tracking-wider uppercase |
 | Percentage | text-xl font-extrabold text-text-primary |
 
 **Pattern notes**
